@@ -709,6 +709,10 @@ nav {
   .xm-snow, .xm-card::after { display: none; }
   .xm-title, .xm-photo img, .xm-stage::before { animation: none !important; }
 }
+/* ─── SOLD OUT ─── */
+.sold-dot { background: var(--dim) !important; color: var(--cream) !important; }
+#addToCart[disabled], .xm-add[disabled] { opacity: 0.45; cursor: not-allowed; }
+.xm-out .xm-price { opacity: 0.5; }
 /* ─── BUNDLES ─── */
 .bundle-strip {
   display: grid;
@@ -2621,7 +2625,7 @@ const CATALOG = [
   {"id": "coral-fantasy", "name": "Valentino Uomo Born in Roma Coral Fantasy", "cat": "designer", "sizes": {"2": 7.5, "3": 11.0, "5": 15.0, "10": 28.0, "20": 52.0}, "tags": {"vibe": ["fresh", "sweet", "citrus"], "intensity": "medium", "season": "summer", "occasion": "daily", "budget": "mid"}, "accords": ["fruity", "citrus"], "notes": [["pear", "apple", "bergamot"], ["sage", "geranium"], ["tobacco", "vetiver"]], "blurb": "Juicy pear and apple with a smooth tobacco dry-down. Sunny, playful and easy to wear."},
   {"id": "y-edp", "name": "YSL Y EDP", "cat": "designer", "popularity": "top", "sizes": {"2": 7.0, "3": 9.5, "5": 14.0, "10": 26.0, "20": 47.5}, "tags": {"vibe": ["fresh", "woody", "spicy"], "intensity": "medium", "season": "all", "occasion": "office", "budget": "mid"}, "accords": ["citrus", "fruity", "lavender"], "notes": [["apple", "ginger", "bergamot"], ["sage", "juniper", "geranium"], ["amberwood", "tonka", "cedar"]], "blurb": "Fresh apple and sage over warm amberwood — the safest blind-buy in fragrance."},
   {"id": "mashaer", "name": "Mashaer Oud", "cat": "arabic", "isNew": true, "sizes": {"2": 3.5, "3": 5, "5": 7.5, "10": 14, "20": 26}, "tags": {"vibe": ["oud", "sweet", "woody"], "intensity": "loud", "season": "winter", "occasion": "special", "budget": "low"}, "accords": ["oud", "vanilla"], "notes": [["sage", "cotton candy"], ["freesia"], ["oud", "vanilla"]], "blurb": "Sweet cotton candy and freesia on a smooth vanilla-oud base. Big Arabic energy at an everyday price."},
-  {"id": "island-dreams", "name": "Khadlaj Island Dreams", "cat": "arabic", "sizes": {"2": 3.5, "3": 5.0, "5": 7.5, "10": 14.0, "20": 26.0}, "tags": {"vibe": ["sweet", "fresh"], "intensity": "medium", "season": "summer", "occasion": "date", "budget": "low"}, "accords": ["fruity", "vanilla"], "notes": null, "blurb": "A sweet, breezy island holiday in a bottle — fun, fresh and seriously good value."},
+  {"id": "island-dreams", "name": "Khadlaj Island Dreams", "cat": "arabic", "soldOut": true, "sizes": {"2": 3.5, "3": 5.0, "5": 7.5, "10": 14.0, "20": 26.0}, "tags": {"vibe": ["sweet", "fresh"], "intensity": "medium", "season": "summer", "occasion": "date", "budget": "low"}, "accords": ["fruity", "vanilla"], "notes": null, "blurb": "A sweet, breezy island holiday in a bottle — fun, fresh and seriously good value."},
   {"id": "pacific-aurea", "name": "Pacific Aura", "cat": "arabic", "sizes": {"2": 4.5, "3": 6.0, "5": 9.0, "10": 17.5, "20": 31.5}, "tags": {"vibe": ["fresh", "aquatic"], "intensity": "medium", "season": "summer", "occasion": "daily", "budget": "low"}, "accords": ["aquatic", "citrus"], "notes": null, "blurb": "Cool, blue and aquatic — a refreshing everyday spray for humid days."}
 ];
 
@@ -2696,7 +2700,7 @@ function renderCollection() {
         <ul class="col-list">
           ${items.map(c => {
             const minPrice = Math.min(...Object.values(c.sizes));
-            return `<li data-jump="${c.id}">${c.name.replace(/\s*[⭐✨].*/, '')}${c.isNew ? '<span class="new-dot">NEW</span>' : ''}<small>from ${fmt(minPrice)}</small></li>`;
+            return `<li data-jump="${c.id}">${c.name.replace(/\s*[⭐✨].*/, '')}${c.isNew ? '<span class="new-dot">NEW</span>' : ''}${c.soldOut ? '<span class="new-dot sold-dot">SOLD OUT</span>' : ''}<small>from ${fmt(minPrice)}</small></li>`;
           }).join('')}
         </ul>
       </div>
@@ -2724,7 +2728,7 @@ function populateCologneSelect() {
     const items = CATALOG.filter(c => c.cat === g);
     if (!items.length) return '';
     return `<optgroup label="${CAT_LABELS[g]}">` +
-      items.map(c => `<option value="${c.id}">${c.name}</option>`).join('') +
+      items.map(c => `<option value="${c.id}"${c.soldOut ? ' disabled' : ''}>${c.name}${c.soldOut ? ' (Sold out)' : ''}</option>`).join('') +
       `</optgroup>`;
   }).join('');
   sel.value = buyState.cologne;
@@ -2778,6 +2782,8 @@ function updateSummary() {
   document.getElementById('sumUnit').textContent = unit ? fmt(unit) : '—';
   document.getElementById('sumCollect').textContent = 'Delivery';
   document.getElementById('sumTotal').textContent = fmt(unit * buyState.qty);
+  const atc = document.getElementById('addToCart');
+  if (atc) { atc.disabled = !!c.soldOut; atc.textContent = c.soldOut ? 'Sold out' : 'Add to Cart'; }
   refreshDeliveryPill();
 }
 
@@ -2840,6 +2846,7 @@ function saveCart() {
 document.getElementById('addToCart').addEventListener('click', () => {
   if (!buyState.size) return alert('Please pick a size first.');
   const c = CATALOG.find(x => x.id === buyState.cologne);
+  if (c.soldOut) return alert('Sorry, this scent is sold out right now.');
   const unit = c.sizes[buyState.size];
   // Promo items are limited to 1 per order — check existing cart for this promo regardless of size/collection
   if (c.cat === 'promo') {
@@ -2899,7 +2906,7 @@ function deliveryFee(cart, totalAfterDiscount) {
 function progBar(f) { const p = Math.max(4, Math.min(100, Math.round(f * 100))); return `<div class="prog"><i style="width:${p}%"></i></div>`; }
 function cartSuggestHTML() {
   const inCart = new Set(cart.map(l => l.id));
-  const pool = CATALOG.filter(c => !inCart.has(c.id) && c.cat !== 'promo');
+  const pool = CATALOG.filter(c => !inCart.has(c.id) && c.cat !== 'promo' && !c.soldOut);
   const ranked = pool.filter(c => c.popularity === 'top').concat(pool.filter(c => c.isNew), pool);
   const picks = [...new Map(ranked.map(c => [c.id, c])).values()].slice(0, 3);
   if (!picks.length) return '';
@@ -3223,6 +3230,11 @@ function addSetSaving(disc) {
     snow.innerHTML = h;
   }
   const cards = wrap.querySelectorAll('.xm-card');
+  wrap.querySelectorAll('.xm-add').forEach(b => {
+    if (b.dataset.ids.split(',').some(id => { const c = CATALOG.find(x => x.id === id); return !c || c.soldOut; })) {
+      b.disabled = true; b.textContent = 'Sold out'; b.closest('.xm-card').classList.add('xm-out');
+    }
+  });
   const POS = [[-1, 0.80, 1], [16, 0.88, 2], [31, 1, 5], [46, 0.88, 2], [63, 0.80, 1]];
   const fill = () => {
     let srcOf = () => '';
@@ -3260,6 +3272,7 @@ function addSetSaving(disc) {
     });
   }
   wrap.querySelectorAll('.xm-add').forEach(btn => btn.addEventListener('click', () => {
+    if (btn.disabled) return;
     const sid = btn.dataset.set;
     const setName = btn.closest('.xm-card').querySelector('h3').textContent;
     const sizes = (btn.dataset.sizes || '').split(',');
@@ -3469,7 +3482,7 @@ function pickTop3(ranked) {
 }
 
 function renderResults() {
-  const ranked = CATALOG
+  const ranked = CATALOG.filter(c => !c.soldOut)
     .map(c => { const r = scoreCologne(c, quizState.ans); return { c, s: r.score, why: r.why }; })
     .sort((a,b) => b.s - a.s);
   const top3 = pickTop3(ranked);
@@ -3667,7 +3680,7 @@ function renderShowcaseRail() {
       <div class="stage">${stageHTML(c, {badge: true, mini: true})}</div>
       <div class="sc-card-body">
         <div class="sc-card-name">${cleanName(c.name)}</div>
-        <div class="sc-card-price">from ${fmt(Math.min(...Object.values(c.sizes)))}</div>
+        <div class="sc-card-price">${c.soldOut ? 'Sold out' : 'from ' + fmt(Math.min(...Object.values(c.sizes)))}</div>
       </div>
     </button>`).join('');
   rail.querySelectorAll('.sc-card').forEach(b => b.addEventListener('click', () => {
