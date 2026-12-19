@@ -632,6 +632,23 @@ nav {
 .size-rule { width: 28px; height: 1px; background: var(--border); margin: 0 auto 14px; }
 .size-desc { font-size: 0.78rem; line-height: 1.6; color: var(--gray); }
 
+
+/* ─── CHRISTMAS GIFT SETS ─── */
+.xm-wrap { padding: 80px 24px; text-align: center; border-top: 1px solid rgba(200,168,107,0.2); }
+.xm-title { font-family: 'Playfair Display', serif; font-size: 2.4rem; color: var(--cream); margin: 10px 0 12px; }
+.xm-sub { color: var(--gray); max-width: 620px; margin: 0 auto 36px; line-height: 1.6; }
+.xm-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 18px; max-width: 1200px; margin: 0 auto; }
+.xm-card { border: 1px solid rgba(200,168,107,0.35); padding: 26px 20px; text-align: left; display: flex; flex-direction: column; }
+.xm-card h3 { font-family: 'Cinzel', serif; font-size: 0.85rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
+.xm-blurb { color: var(--gray); font-size: 0.82rem; margin: 0 0 14px; line-height: 1.5; }
+.xm-card ul { list-style: none; padding: 0; margin: 0 0 16px; flex: 1; }
+.xm-card li { color: var(--cream); font-size: 0.85rem; padding: 6px 0; border-bottom: 1px solid rgba(200,168,107,0.12); }
+.xm-card li span { color: var(--gray); font-size: 0.72rem; float: right; }
+.xm-price { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--gold); margin: 0 0 14px; }
+.xm-price s { font-size: 0.85rem; color: var(--gray); margin-left: 6px; }
+.xm-cut { margin-top: 28px; font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+@media (max-width: 1000px) { .xm-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 600px) { .xm-grid { grid-template-columns: 1fr; } .xm-title { font-size: 1.9rem; } }
 /* ─── BUNDLES ─── */
 .bundle-strip {
   display: grid;
@@ -2000,7 +2017,8 @@ footer {
       We decant from our personal authenticated collection — designer, niche, and Arabic fragrances — so you can explore without committing to a full bottle.
     </p>
     <div class="hero-ctas">
-      <a href="#buy" class="btn-primary">Shop Decants</a>
+      <a href="#xmas" class="btn-primary">Christmas Gift Sets</a>
+      <a href="#buy" class="btn-ghost">Shop Decants</a>
       <a href="#" class="btn-ghost" id="openQuiz2">Find My Scent</a>
     </div>
     <p style="margin-top:22px;font-family:'Cinzel',serif;font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);">Free delivery on orders over S$75 &nbsp;·&nbsp; S$5.50 flat otherwise</p>
@@ -2130,6 +2148,44 @@ footer {
 </div>
 
 <!-- SHOP: browse + build in one place -->
+
+<!-- CHRISTMAS GIFT SETS (Dec 2026) -->
+<section id="xmas" class="xm-wrap">
+  <span class="hero-eyebrow">Christmas 2026</span>
+  <h2 class="xm-title">Christmas Gift Sets</h2>
+  <p class="xm-sub">Five 2ml decants in one gift. The Bundle of 5 saving is already taken off.</p>
+  <div class="xm-grid">
+      <div class="xm-card">
+        <h3>Starter Set</h3>
+        <p class="xm-blurb">Five easy crowd-pleasers. A gift under S$20.</p>
+        <ul><li>Mashaer Oud <span>2ml</span></li><li>Khadlaj Island Dreams <span>2ml</span></li><li>Pacific Aura <span>2ml</span></li><li>JPG Le Beau EDP <span>2ml</span></li><li>Versace Eros <span>2ml</span></li></ul>
+        <p class="xm-price">S$18.00 <s>S$24.00</s></p>
+        <button type="button" class="btn-primary btn-block xm-add" data-ids="mashaer,island-dreams,pacific-aurea,le-beau,eros">Add set to cart</button>
+      </div>
+      <div class="xm-card">
+        <h3>Signature Set</h3>
+        <p class="xm-blurb">The five designer scents people ask for most.</p>
+        <ul><li>Dior Sauvage EDT <span>2ml</span></li><li>Versace Eros <span>2ml</span></li><li>JPG Le Beau EDP <span>2ml</span></li><li>YSL Y EDP <span>2ml</span></li><li>JPG Ultra Male <span>2ml</span></li></ul>
+        <p class="xm-price">S$27.00 <s>S$33.00</s></p>
+        <button type="button" class="btn-primary btn-block xm-add" data-ids="sauvage-edt,eros,le-beau,y-edp,ultra-male">Add set to cart</button>
+      </div>
+      <div class="xm-card">
+        <h3>Date Night Set</h3>
+        <p class="xm-blurb">Warm, sweet scents for evenings out.</p>
+        <ul><li>Tom Ford Black Orchid <span>2ml</span></li><li>Stronger With You Parfum <span>2ml</span></li><li>YSL MYSLF L’Absolu <span>2ml</span></li><li>Dior Sauvage EDP <span>2ml</span></li><li>JPG Ultra Male <span>2ml</span></li></ul>
+        <p class="xm-price">S$32.50 <s>S$38.50</s></p>
+        <button type="button" class="btn-primary btn-block xm-add" data-ids="tf-orchid,stronger,myslf,sauvage-edp,ultra-male">Add set to cart</button>
+      </div>
+      <div class="xm-card">
+        <h3>Niche Collector Set</h3>
+        <p class="xm-blurb">Five niche bottles most people never get to try.</p>
+        <ul><li>Parfums de Marly Layton Exclusif <span>2ml</span></li><li>Penhaligon's Endymion Concentré EDP <span>2ml</span></li><li>Tom Ford Oud Wood <span>2ml</span></li><li>Tom Ford Black Orchid <span>2ml</span></li><li>Louis Vuitton Mille Feux <span>2ml</span></li></ul>
+        <p class="xm-price">S$50.50 <s>S$56.50</s></p>
+        <button type="button" class="btn-primary btn-block xm-add" data-ids="layton,endymion,tf-oud,tf-orchid,lv-mille">Add set to cart</button>
+      </div>
+  </div>
+  <p class="xm-cut">Order by 22 December for delivery before Christmas.</p>
+</section>
 <div id="buy" class="shop-bg">
   <div class="wrap section-pad">
     <div class="section-head">
@@ -3060,6 +3116,20 @@ document.getElementById('checkoutForm').addEventListener('submit', (e) => {
   const url = 'https://wa.me/6587636011?text=' + encodeURIComponent(msg);
   window.open(url, '_blank');
 });
+
+
+/* ───────── CHRISTMAS GIFT SETS ───────── */
+document.querySelectorAll('.xm-add').forEach(btn => btn.addEventListener('click', () => {
+  btn.dataset.ids.split(',').forEach(id => {
+    const c = CATALOG.find(x => x.id === id);
+    if (!c) return;
+    const key = id + '|2|Delivery';
+    const existing = cart.find(l => l.key === key);
+    if (existing) existing.qty += 1;
+    else cart.push({ key, id, name: c.name.replace(/\s*[⭐✨].*/, ''), cat: c.cat, size: '2', qty: 1, unit: c.sizes['2'], collect: 'Delivery' });
+  });
+  saveCart(); renderCart(); openCart();
+}));
 
 /* ───────── QUIZ ─────────
    6 questions. Scoring weighs vibe + favourite note most, uses real 5ml prices for budget,
