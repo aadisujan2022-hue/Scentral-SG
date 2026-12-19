@@ -634,21 +634,81 @@ nav {
 
 
 /* ─── CHRISTMAS GIFT SETS ─── */
-.xm-wrap { padding: 80px 24px; text-align: center; border-top: 1px solid rgba(200,168,107,0.2); }
-.xm-title { font-family: 'Playfair Display', serif; font-size: 2.4rem; color: var(--cream); margin: 10px 0 12px; }
-.xm-sub { color: var(--gray); max-width: 620px; margin: 0 auto 36px; line-height: 1.6; }
-.xm-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 18px; max-width: 1200px; margin: 0 auto; }
-.xm-card { border: 1px solid rgba(200,168,107,0.35); padding: 26px 20px; text-align: left; display: flex; flex-direction: column; }
-.xm-card h3 { font-family: 'Cinzel', serif; font-size: 0.85rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin: 0 0 8px; }
-.xm-blurb { color: var(--gray); font-size: 0.82rem; margin: 0 0 14px; line-height: 1.5; }
-.xm-card ul { list-style: none; padding: 0; margin: 0 0 16px; flex: 1; }
-.xm-card li { color: var(--cream); font-size: 0.85rem; padding: 6px 0; border-bottom: 1px solid rgba(200,168,107,0.12); }
-.xm-card li span { color: var(--gray); font-size: 0.72rem; float: right; }
-.xm-price { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--gold); margin: 0 0 14px; }
-.xm-price s { font-size: 0.85rem; color: var(--gray); margin-left: 6px; }
-.xm-cut { margin-top: 28px; font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
-@media (max-width: 1000px) { .xm-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
-@media (max-width: 600px) { .xm-grid { grid-template-columns: 1fr; } .xm-title { font-size: 1.9rem; } }
+.xm-wrap { position: relative; overflow: hidden; padding: 100px 24px 90px; text-align: center; border-top: 1px solid var(--border);
+  background: radial-gradient(ellipse 70% 55% at 50% 0%, rgba(200,168,107,0.13), transparent 70%), var(--bg); }
+.xm-snow { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.xm-snow i { position: absolute; top: -12px; left: var(--l); width: var(--s); height: var(--s); border-radius: 50%;
+  background: rgba(232,201,138,0.7); box-shadow: 0 0 6px rgba(232,201,138,0.6); opacity: 0;
+  animation: xmFall var(--t) linear var(--dl) infinite; }
+@keyframes xmFall { 0% { transform: translate3d(0,0,0); opacity: 0; } 12% { opacity: var(--o); } 85% { opacity: var(--o); } 100% { transform: translate3d(var(--x), 1200px, 0); opacity: 0; } }
+.xm-head { position: relative; z-index: 1; }
+.xm-title {
+  background: linear-gradient(100deg, var(--cream) 30%, var(--gold2) 46%, #fff3d6 50%, var(--gold2) 54%, var(--cream) 70%);
+  background-size: 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: xmShine 7s ease-in-out infinite; }
+@keyframes xmShine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0% 0; } }
+.xm-sub { color: var(--gray); max-width: 560px; margin: 0 auto 48px; line-height: 1.7; font-size: 0.95rem; }
+.xm-grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 22px; max-width: 1240px; margin: 0 auto; }
+.xm-card { position: relative; display: flex; flex-direction: column; text-align: left; border-radius: 16px; overflow: hidden;
+  border: 1px solid rgba(200,168,107,0.18);
+  background: linear-gradient(180deg, rgba(var(--tone),0.62) 0%, rgba(var(--tone),0.18) 38%, rgba(12,11,9,0.96) 62%);
+  opacity: 0; transform: perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,28px));
+  transition: transform .6s cubic-bezier(.2,.8,.2,1), opacity .8s ease, border-color .35s, box-shadow .35s;
+  transition-delay: calc(var(--i) * 110ms), calc(var(--i) * 110ms), 0s, 0s; will-change: transform; }
+.xm-card.in { opacity: 1; --ty: 0px; }
+.xm-card.in.live { transition-delay: 0s; }
+.xm-card:hover { border-color: rgba(200,168,107,0.55); box-shadow: 0 30px 70px -28px rgba(var(--tone),1), 0 0 40px -18px rgba(232,201,138,0.45); }
+.xm-card::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 4;
+  background: linear-gradient(115deg, transparent 32%, rgba(255,240,210,0.13) 47%, rgba(255,240,210,0.04) 53%, transparent 64%);
+  transform: translateX(-130%); transition: transform 1.1s ease; }
+.xm-card:hover::after { transform: translateX(130%); }
+.xm-stage { position: relative; height: 210px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 26px; }
+.xm-stage::before { content: ''; position: absolute; left: 50%; bottom: 14px; width: 190px; height: 40px; margin-left: -95px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(232,201,138,0.35), transparent); filter: blur(4px); opacity: 0; transition: opacity 1s ease calc(var(--i) * 110ms + .6s); }
+.xm-card.in .xm-stage::before { opacity: 1; animation: xmGlow 4s ease-in-out infinite calc(var(--i) * 300ms + 1.6s); }
+@keyframes xmGlow { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+.xm-logo { display: block; width: 116px; height: 116px; margin: 0 auto 6px; border-radius: 50%; mix-blend-mode: screen; opacity: 0; transform: scale(.9); transition: opacity 1s ease, transform 1.2s cubic-bezier(.2,.8,.2,1); }
+.xm-wrap.on .xm-logo { opacity: 1; transform: none; }
+.xm-photo { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto 44px; border-radius: 18px; overflow: hidden; border: 1px solid rgba(200,168,107,0.22); aspect-ratio: 16 / 7; box-shadow: 0 40px 80px -40px rgba(0,0,0,0.9); }
+.xm-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; display: block; transform: scale(1.06); animation: xmDrift 18s ease-in-out infinite alternate; }
+.xm-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(6,6,5,0.65)), linear-gradient(90deg, rgba(6,6,5,0.35), transparent 30%, transparent 70%, rgba(6,6,5,0.35)); pointer-events: none; }
+@keyframes xmDrift { from { transform: scale(1.06) translate(0,0); } to { transform: scale(1.12) translate(-1.5%, -1%); } }
+.xm-stage { overflow: hidden; }
+.xm-bottles { position: absolute; left: 0; right: 0; bottom: 18px; height: 196px; }
+.xm-bottles img { position: absolute; bottom: 0; width: 38%; height: 100%; object-fit: cover; object-position: 50% 58%;
+  -webkit-mask-image: radial-gradient(ellipse 46% 52% at 50% 55%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 46% 52% at 50% 55%, #000 55%, transparent 100%);
+  opacity: 0; transform: translateY(40px) scale(var(--sc)); transform-origin: 50% 100%;
+  transition: transform .9s cubic-bezier(.2,1.2,.4,1) calc(var(--i) * 110ms + .3s + var(--d) * 90ms), opacity .6s ease calc(var(--i) * 110ms + .3s + var(--d) * 90ms); }
+.xm-card.in .xm-bottles img { opacity: 1; transform: translateY(0) scale(var(--sc)); }
+.xm-seal { position: absolute; top: 14px; right: 14px; width: 46px; height: 46px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(200,168,107,0.35), 0 6px 16px rgba(0,0,0,0.6); z-index: 3; }
+@media (max-width: 640px) { .xm-photo { aspect-ratio: 4 / 3; margin-bottom: 28px; } .xm-logo { width: 92px; height: 92px; } }
+.xm-body { position: relative; z-index: 2; padding: 6px 24px 26px; display: flex; flex-direction: column; flex: 1; }
+.xm-kicker { font-family: 'Cinzel', serif; font-size: 0.58rem; letter-spacing: 0.5em; color: var(--gold); text-transform: uppercase; }
+.xm-card h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 400; color: var(--cream); margin: 6px 0 8px; text-transform: none; letter-spacing: 0.01em; line-height: 1.2; }
+.xm-blurb { color: var(--gray); font-size: 0.84rem; line-height: 1.55; margin: 0 0 16px; }
+.xm-card ul { list-style: none; padding: 0; margin: 0 0 20px; flex: 1; }
+.xm-card li { display: flex; align-items: center; gap: 10px; color: var(--cream); font-size: 0.84rem; padding: 7px 0; border-bottom: 1px solid rgba(200,168,107,0.1); }
+.xm-card li em { margin-left: auto; font-style: normal; color: var(--dim); font-size: 0.7rem; }
+.xm-dot { flex: 0 0 8px; height: 8px; border-radius: 50%; background: var(--liq); box-shadow: 0 0 8px var(--liq); }
+.xm-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; font-family: 'Playfair Display', serif; font-size: 1.7rem; color: var(--gold2); margin: 0 0 16px; }
+.xm-price s { font-family: 'Inter', sans-serif; font-size: 0.85rem; color: var(--dim); }
+.xm-price em { font-family: 'Inter', sans-serif; font-style: normal; font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--bg); background: var(--gold); padding: 4px 8px; border-radius: 999px; }
+.xm-add { position: relative; overflow: hidden; transition: transform .15s ease, background .3s, color .3s; }
+.xm-add:active { transform: scale(0.97); }
+.xm-add.done { background: var(--gold2); color: var(--bg); }
+.xm-spark { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #fff1cc; pointer-events: none; animation: xmSpark .7s ease-out forwards; }
+@keyframes xmSpark { from { transform: translate(0,0) scale(1); opacity: 1; } to { transform: translate(var(--sx), var(--sy)) scale(0.2); opacity: 0; } }
+.xm-cut { position: relative; z-index: 1; margin-top: 40px; font-family: 'Cinzel', serif; font-size: 0.66rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); }
+@media (max-width: 1100px) { .xm-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 640px) { .xm-wrap { padding: 72px 16px 64px; } .xm-grid { grid-template-columns: 1fr; gap: 18px; } .xm-stage { height: 190px; } }
+@media (prefers-reduced-motion: reduce) {
+  .xm-card, .xm-bottles img, .xm-logo, .xm-stage::before { transition: none !important; }
+  .xm-card { opacity: 1; transform: none; }
+  .xm-bottles img { opacity: 1; transform: scale(var(--sc)); }
+  .xm-logo { opacity: 1; transform: none; }
+  .xm-snow, .xm-card::after { display: none; }
+  .xm-title, .xm-photo img, .xm-stage::before { animation: none !important; }
+}
 /* ─── BUNDLES ─── */
 .bundle-strip {
   display: grid;
@@ -2151,40 +2211,65 @@ footer {
 
 <!-- CHRISTMAS GIFT SETS (Dec 2026) -->
 <section id="xmas" class="xm-wrap">
-  <span class="hero-eyebrow">Christmas 2026</span>
-  <h2 class="xm-title">Christmas Gift Sets</h2>
-  <p class="xm-sub">Five 2ml decants in one gift. The Bundle of 5 saving is already taken off.</p>
-  <div class="xm-grid">
-      <div class="xm-card">
-        <h3>Starter Set</h3>
-        <p class="xm-blurb">Five easy crowd-pleasers. A gift under S$20.</p>
-        <ul><li>Mashaer Oud <span>2ml</span></li><li>Khadlaj Island Dreams <span>2ml</span></li><li>Pacific Aura <span>2ml</span></li><li>JPG Le Beau EDP <span>2ml</span></li><li>Versace Eros <span>2ml</span></li></ul>
-        <p class="xm-price">S$18.00 <s>S$24.00</s></p>
-        <button type="button" class="btn-primary btn-block xm-add" data-ids="mashaer,island-dreams,pacific-aurea,le-beau,eros">Add set to cart</button>
-      </div>
-      <div class="xm-card">
-        <h3>Signature Set</h3>
-        <p class="xm-blurb">The five designer scents people ask for most.</p>
-        <ul><li>Dior Sauvage EDT <span>2ml</span></li><li>Versace Eros <span>2ml</span></li><li>JPG Le Beau EDP <span>2ml</span></li><li>YSL Y EDP <span>2ml</span></li><li>JPG Ultra Male <span>2ml</span></li></ul>
-        <p class="xm-price">S$27.00 <s>S$33.00</s></p>
-        <button type="button" class="btn-primary btn-block xm-add" data-ids="sauvage-edt,eros,le-beau,y-edp,ultra-male">Add set to cart</button>
-      </div>
-      <div class="xm-card">
-        <h3>Date Night Set</h3>
-        <p class="xm-blurb">Warm, sweet scents for evenings out.</p>
-        <ul><li>Tom Ford Black Orchid <span>2ml</span></li><li>Stronger With You Parfum <span>2ml</span></li><li>YSL MYSLF L’Absolu <span>2ml</span></li><li>Dior Sauvage EDP <span>2ml</span></li><li>JPG Ultra Male <span>2ml</span></li></ul>
-        <p class="xm-price">S$32.50 <s>S$38.50</s></p>
-        <button type="button" class="btn-primary btn-block xm-add" data-ids="tf-orchid,stronger,myslf,sauvage-edp,ultra-male">Add set to cart</button>
-      </div>
-      <div class="xm-card">
-        <h3>Niche Collector Set</h3>
-        <p class="xm-blurb">Five niche bottles most people never get to try.</p>
-        <ul><li>Parfums de Marly Layton Exclusif <span>2ml</span></li><li>Penhaligon's Endymion Concentré EDP <span>2ml</span></li><li>Tom Ford Oud Wood <span>2ml</span></li><li>Tom Ford Black Orchid <span>2ml</span></li><li>Louis Vuitton Mille Feux <span>2ml</span></li></ul>
-        <p class="xm-price">S$50.50 <s>S$56.50</s></p>
-        <button type="button" class="btn-primary btn-block xm-add" data-ids="layton,endymion,tf-oud,tf-orchid,lv-mille">Add set to cart</button>
-      </div>
+  <div class="xm-snow" aria-hidden="true"></div>
+  <div class="section-head xm-head">
+    <h2 class="title xm-title">Christmas <em>Gift Sets</em></h2>
+    <p class="subtitle">Five scents chosen to go together, with one favourite in a larger size.</p>
   </div>
-  <p class="xm-cut">Order by 22 December for delivery before Christmas.</p>
+  <div class="xm-grid">
+    <article class="xm-card" style="--i:0;--tone:31,74,58">
+      <div class="xm-stage" aria-hidden="true"><div class="xm-bottles"></div></div>
+      <div class="xm-body">
+        <span class="xm-kicker">Set 01</span>
+        <h3>Starter Set</h3>
+        <p class="xm-blurb">Five easy crowd-pleasers, with Eros in a bigger size. A gift for about S$20.</p>
+        <ul><li><span class="xm-dot" style="--liq:#5aa6d6"></span>Versace Eros<em>3ml</em></li><li><span class="xm-dot" style="--liq:#c98a3a"></span>Mashaer Oud<em>2ml</em></li><li><span class="xm-dot" style="--liq:#e7c46a"></span>Khadlaj Island Dreams<em>2ml</em></li><li><span class="xm-dot" style="--liq:#7fc4c9"></span>Pacific Aura<em>2ml</em></li><li><span class="xm-dot" style="--liq:#d9a441"></span>JPG Le Beau EDP<em>2ml</em></li></ul>
+        <div class="xm-foot">
+          <p class="xm-price">S$20.50 <s>S$26.50</s> <em>Save S$6</em></p>
+          <button type="button" class="btn-primary btn-block xm-add" data-set="starter" data-ids="eros,mashaer,island-dreams,pacific-aurea,le-beau" data-sizes="3,2,2,2,2">Add set to cart</button>
+        </div>
+      </div>
+    </article>
+    <article class="xm-card" style="--i:1;--tone:24,44,78">
+      <div class="xm-stage" aria-hidden="true"><div class="xm-bottles"></div></div>
+      <div class="xm-body">
+        <span class="xm-kicker">Set 02</span>
+        <h3>Signature Set</h3>
+        <p class="xm-blurb">The designer scents people ask for most, led by a 5ml Sauvage.</p>
+        <ul><li><span class="xm-dot" style="--liq:#8fb8de"></span>Dior Sauvage EDT<em>5ml</em></li><li><span class="xm-dot" style="--liq:#b06ad6"></span>JPG Ultra Male<em>3ml</em></li><li><span class="xm-dot" style="--liq:#5aa6d6"></span>Versace Eros<em>2ml</em></li><li><span class="xm-dot" style="--liq:#d9a441"></span>JPG Le Beau EDP<em>2ml</em></li><li><span class="xm-dot" style="--liq:#c9d6e8"></span>YSL Y EDP<em>2ml</em></li></ul>
+        <div class="xm-foot">
+          <p class="xm-price">S$36.50 <s>S$42.50</s> <em>Save S$6</em></p>
+          <button type="button" class="btn-primary btn-block xm-add" data-set="signature" data-ids="sauvage-edt,ultra-male,eros,le-beau,y-edp" data-sizes="5,3,2,2,2">Add set to cart</button>
+        </div>
+      </div>
+    </article>
+    <article class="xm-card" style="--i:2;--tone:96,22,34">
+      <div class="xm-stage" aria-hidden="true"><div class="xm-bottles"></div></div>
+      <div class="xm-body">
+        <span class="xm-kicker">Set 03</span>
+        <h3>Date Night Set</h3>
+        <p class="xm-blurb">Warm, sweet scents for evenings out, led by a 5ml Black Orchid.</p>
+        <ul><li><span class="xm-dot" style="--liq:#6b1f3a"></span>Tom Ford Black Orchid<em>5ml</em></li><li><span class="xm-dot" style="--liq:#c2613a"></span>Stronger With You Parfum<em>3ml</em></li><li><span class="xm-dot" style="--liq:#e6c9a8"></span>YSL MYSLF L’Absolu<em>2ml</em></li><li><span class="xm-dot" style="--liq:#4f7fb0"></span>Dior Sauvage EDP<em>2ml</em></li><li><span class="xm-dot" style="--liq:#b06ad6"></span>JPG Ultra Male<em>2ml</em></li></ul>
+        <div class="xm-foot">
+          <p class="xm-price">S$45.00 <s>S$51.00</s> <em>Save S$6</em></p>
+          <button type="button" class="btn-primary btn-block xm-add" data-set="date" data-ids="tf-orchid,stronger,myslf,sauvage-edp,ultra-male" data-sizes="5,3,2,2,2">Add set to cart</button>
+        </div>
+      </div>
+    </article>
+    <article class="xm-card" style="--i:3;--tone:74,50,24">
+      <div class="xm-stage" aria-hidden="true"><div class="xm-bottles"></div></div>
+      <div class="xm-body">
+        <span class="xm-kicker">Set 04</span>
+        <h3>Niche Collector Set</h3>
+        <p class="xm-blurb">Five niche bottles most people never get to try, led by a 5ml Layton.</p>
+        <ul><li><span class="xm-dot" style="--liq:#c98a5a"></span>Parfums de Marly Layton Exclusif<em>5ml</em></li><li><span class="xm-dot" style="--liq:#7a4a2a"></span>Tom Ford Oud Wood<em>3ml</em></li><li><span class="xm-dot" style="--liq:#9fb89a"></span>Penhaligon's Endymion Concentré EDP<em>2ml</em></li><li><span class="xm-dot" style="--liq:#6b1f3a"></span>Tom Ford Black Orchid<em>2ml</em></li><li><span class="xm-dot" style="--liq:#e8b98a"></span>Louis Vuitton Mille Feux<em>2ml</em></li></ul>
+        <div class="xm-foot">
+          <p class="xm-price">S$67.50 <s>S$73.50</s> <em>Save S$6</em></p>
+          <button type="button" class="btn-primary btn-block xm-add" data-set="niche" data-ids="layton,tf-oud,endymion,tf-orchid,lv-mille" data-sizes="5,3,2,2,2">Add set to cart</button>
+        </div>
+      </div>
+    </article>
+  </div>
 </section>
 <div id="buy" class="shop-bg">
   <div class="wrap section-pad">
@@ -2253,17 +2338,7 @@ footer {
         </div>
       </div>
     </div>
-    <div class="bundle-strip four">
-      <div class="bundle">
-        <div class="bundle-icon"><span>3</span></div>
-        <h4>Bundle of 3</h4>
-        <p>Any 3 decants → <span style="color:var(--gold)">S$2 off</span></p>
-      </div>
-      <div class="bundle">
-        <div class="bundle-icon"><span>5</span></div>
-        <h4>Bundle of 5</h4>
-        <p>Any 5 decants → <span style="color:var(--gold)">S$6 off</span></p>
-      </div>
+    <div class="bundle-strip">
       <div class="bundle">
         <div class="bundle-icon"><span>8</span></div>
         <h4>Bundle of 8</h4>
@@ -2801,8 +2876,6 @@ function bundleDiscount(totalDecants) {
   const TIERS = [
     { qty: 12, amt: 20, label: 'Bundle of 12 — S$20 off' },
     { qty: 8,  amt: 12, label: 'Bundle of 8 — S$12 off'  },
-    { qty: 5,  amt: 6,  label: 'Bundle of 5 — S$6 off'   },
-    { qty: 3,  amt: 2,  label: 'Bundle of 3 — S$2 off'   },
   ];
   for (let i = 0; i < TIERS.length; i++) {
     if (totalDecants >= TIERS[i].qty) {
@@ -2926,8 +2999,8 @@ function renderCart() {
   });
 
   const subtotal = cart.reduce((s,l)=> s + l.unit * l.qty, 0);
-  const totalDecants = cart.reduce((s,l)=> s + l.qty, 0);
-  const disc = bundleDiscount(totalDecants);
+  const totalDecants = cart.reduce((s,l)=> s + (l.set ? 0 : l.qty), 0);
+  const disc = addSetSaving(bundleDiscount(totalDecants));
   const afterDiscount = Math.max(0, subtotal - disc.amt);
   const delivery = deliveryFee(cart, afterDiscount);
   const total = afterDiscount + delivery.amt;
@@ -3044,8 +3117,8 @@ document.getElementById('checkoutBtn').addEventListener('click', () => {
   if (!cart.length) return;
   // build review
   const subtotal = cart.reduce((s,l)=> s + l.unit * l.qty, 0);
-  const totalDecants = cart.reduce((s,l)=> s + l.qty, 0);
-  const disc = bundleDiscount(totalDecants);
+  const totalDecants = cart.reduce((s,l)=> s + (l.set ? 0 : l.qty), 0);
+  const disc = addSetSaving(bundleDiscount(totalDecants));
   const afterDiscount = Math.max(0, subtotal - disc.amt);
   const delivery = deliveryFee(cart, afterDiscount);
   const total = afterDiscount + delivery.amt;
@@ -3085,8 +3158,8 @@ document.getElementById('checkoutForm').addEventListener('submit', (e) => {
   const notes = document.getElementById('coNotes').value.trim();
 
   const subtotal = cart.reduce((s,l)=> s + l.unit * l.qty, 0);
-  const totalDecants = cart.reduce((s,l)=> s + l.qty, 0);
-  const disc = bundleDiscount(totalDecants);
+  const totalDecants = cart.reduce((s,l)=> s + (l.set ? 0 : l.qty), 0);
+  const disc = addSetSaving(bundleDiscount(totalDecants));
   const afterDiscount = Math.max(0, subtotal - disc.amt);
   const delivery = deliveryFee(cart, afterDiscount);
   const total = afterDiscount + delivery.amt;
@@ -3119,17 +3192,104 @@ document.getElementById('checkoutForm').addEventListener('submit', (e) => {
 
 
 /* ───────── CHRISTMAS GIFT SETS ───────── */
-document.querySelectorAll('.xm-add').forEach(btn => btn.addEventListener('click', () => {
-  btn.dataset.ids.split(',').forEach(id => {
-    const c = CATALOG.find(x => x.id === id);
-    if (!c) return;
-    const key = id + '|2|Delivery';
-    const existing = cart.find(l => l.key === key);
-    if (existing) existing.qty += 1;
-    else cart.push({ key, id, name: c.name.replace(/\s*[⭐✨].*/, ''), cat: c.cat, size: '2', qty: 1, unit: c.sizes['2'], collect: 'Delivery' });
+function xmSetSaving() {
+  let n = 0;
+  document.querySelectorAll('.xm-add').forEach(b => {
+    const sid = b.dataset.set;
+    const q = b.dataset.ids.split(',').map(id => { const l = cart.find(x => x.set === sid && x.id === id); return l ? l.qty : 0; });
+    n += Math.min.apply(null, q);
   });
-  saveCart(); renderCart(); openCart();
-}));
+  return { n, amt: n * 6 };
+}
+function addSetSaving(disc) {
+  const x = xmSetSaving();
+  if (!x.amt) return disc;
+  const lbl = `Christmas set saving (${x.n} set${x.n === 1 ? '' : 's'}) — S$${x.amt} off`;
+  disc.amt += x.amt;
+  disc.label = disc.label ? disc.label + ' + ' + lbl : lbl;
+  return disc;
+}
+(function () {
+  const wrap = document.getElementById('xmas');
+  if (!wrap) return;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const snow = wrap.querySelector('.xm-snow');
+  if (snow && !reduce) {
+    let h = '';
+    for (let k = 0; k < 34; k++) {
+      const s = (Math.random() * 3 + 1.5).toFixed(1);
+      h += `<i style="--l:${(Math.random() * 100).toFixed(1)}%;--s:${s}px;--t:${(Math.random() * 9 + 9).toFixed(1)}s;--dl:-${(Math.random() * 18).toFixed(1)}s;--x:${(Math.random() * 120 - 60).toFixed(0)}px;--o:${(Math.random() * 0.5 + 0.35).toFixed(2)}"></i>`;
+    }
+    snow.innerHTML = h;
+  }
+  const cards = wrap.querySelectorAll('.xm-card');
+  const POS = [[-1, 0.80, 1], [16, 0.88, 2], [31, 1, 5], [46, 0.88, 2], [63, 0.80, 1]];
+  const fill = () => {
+    let srcOf = () => '';
+    try { srcOf = id => (typeof STAGE_IMG !== 'undefined' && STAGE_IMG[id]) || (typeof SCENE_IMG !== 'undefined' && SCENE_IMG[id]) || ''; } catch (e) {}
+    cards.forEach(c => {
+      const box = c.querySelector('.xm-bottles'); const btn = c.querySelector('.xm-add');
+      if (!box || !btn || box.childElementCount) return;
+      btn.dataset.ids.split(',').forEach((id, n) => {
+        let u = ''; try { u = srcOf(id); } catch (e) {}
+        if (!u) return;
+        const im = new Image(); im.src = u; im.alt = ''; im.loading = 'lazy';
+        const p = POS[n]; im.style.left = p[0] + '%'; im.style.setProperty('--sc', p[1]); im.style.zIndex = p[2]; im.style.setProperty('--d', n);
+        box.appendChild(im);
+      });
+    });
+  };
+  if (document.readyState === 'complete') fill(); else window.addEventListener('load', fill);
+  if ('IntersectionObserver' in window && !reduce) {
+    const io2 = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { wrap.classList.add('on'); io2.disconnect(); } }), { threshold: 0.1 });
+    io2.observe(wrap);
+  } else wrap.classList.add('on');
+  const reveal = c => { c.classList.add('in'); setTimeout(() => c.classList.add('live'), 1800); };
+  if ('IntersectionObserver' in window && !reduce) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { reveal(e.target); io.unobserve(e.target); } }), { threshold: 0.2 });
+    cards.forEach(c => io.observe(c));
+  } else cards.forEach(reveal);
+  if (!reduce && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    cards.forEach(c => {
+      c.addEventListener('pointermove', e => {
+        const r = c.getBoundingClientRect();
+        c.style.setProperty('--ry', (((e.clientX - r.left) / r.width - 0.5) * 7).toFixed(2) + 'deg');
+        c.style.setProperty('--rx', (((e.clientY - r.top) / r.height - 0.5) * -6).toFixed(2) + 'deg');
+      });
+      c.addEventListener('pointerleave', () => { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
+    });
+  }
+  wrap.querySelectorAll('.xm-add').forEach(btn => btn.addEventListener('click', () => {
+    const sid = btn.dataset.set;
+    const setName = btn.closest('.xm-card').querySelector('h3').textContent;
+    const sizes = (btn.dataset.sizes || '').split(',');
+    btn.dataset.ids.split(',').forEach((id, n) => {
+      const c = CATALOG.find(x => x.id === id);
+      if (!c) return;
+      const sz = sizes[n] || '2';
+      const key = id + '|' + sz + '|Delivery|' + sid;
+      const ex = cart.find(l => l.key === key);
+      if (ex) ex.qty += 1;
+      else cart.push({ key, id, set: sid, name: c.name.replace(/\s*[⭐✨].*/, '') + ' (' + setName + ')', cat: c.cat, size: sz, qty: 1, unit: c.sizes[sz], collect: 'Delivery' });
+    });
+    if (!reduce) {
+      for (let k = 0; k < 12; k++) {
+        const sp = document.createElement('span');
+        sp.className = 'xm-spark';
+        const a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 40;
+        sp.style.left = '50%'; sp.style.top = '50%';
+        sp.style.setProperty('--sx', (Math.cos(a) * d).toFixed(0) + 'px');
+        sp.style.setProperty('--sy', (Math.sin(a) * d).toFixed(0) + 'px');
+        btn.appendChild(sp);
+        setTimeout(() => sp.remove(), 750);
+      }
+    }
+    const label = btn.dataset.label || (btn.dataset.label = btn.textContent);
+    btn.classList.add('done'); btn.firstChild.nodeValue = 'Added to cart';
+    setTimeout(() => { btn.classList.remove('done'); btn.firstChild.nodeValue = label; }, 1600);
+    saveCart(); renderCart(); openCart();
+  }));
+})();
 
 /* ───────── QUIZ ─────────
    6 questions. Scoring weighs vibe + favourite note most, uses real 5ml prices for budget,
