@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><script>if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname))location.replace('https:'+location.href.slice(5))</script><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Apple Pay test | Scentral SG</title>
+<style>body{margin:0;background:#0a0e1a;color:#f4eee4;font:17px/1.6 -apple-system,system-ui,sans-serif}main{max-width:30rem;margin:0 auto;padding:3rem 1.25rem}h1{font:400 2rem Georgia,serif}li{margin:.4rem 0}#say{color:#dcc59c;font-size:1.2rem}</style></head><body><main>
+<h1>Apple Pay test</h1><p>This only checks that Apple Pay opens. <b>Nothing is charged</b>, even if you approve it.</p><ul id="list"></ul><p id="say" role="status">Checking…</p><div id="pay"></div></main>
+<script src="https://js.stripe.com/endive/stripe.js"></script><script>
+const add=(n,v)=>{const l=document.createElement('li');l.textContent=n+': '+v;list.append(l)},A=window.ApplePaySession,yes=v=>v?'yes':'no';let can=false;try{can=!!A&&A.canMakePayments()}catch{}
+add('Secure page',yes(window.isSecureContext));add('This browser has Apple Pay',yes(A));add('This device can use Apple Pay',yes(can));
+const el=Stripe("pk_live_51UqSPEGswAxYfwO40XpU9Txvsm6mYpMi4sSh7EVg2ZnD96g1HILMdcv6Z1UBTBmCsfSq7yH9xq94ERDND8opjDOs00fUIooM6F").elements({mode:'payment',amount:900,currency:'sgd',appearance:{theme:'night'}}),x=el.create('expressCheckout',{paymentMethods:{applePay:'always',link:'never'}});
+x.on('ready',e=>{const ok=!!e.availablePaymentMethods?.applePay;add('Stripe offers Apple Pay here',yes(ok));say.textContent=ok?'Apple Pay works here. Tap the button to see it open.':'Apple Pay isn’t available in this browser. Try Safari on an iPhone with a card in Wallet.'});
+x.on('loaderror',e=>{say.textContent='Problem: '+(e.error?.message||'could not load')});
+x.on('click',e=>e.resolve());x.on('cancel',()=>{say.textContent='Apple Pay opened and closed. It works.'});
+x.on('confirm',e=>{e.paymentFailed({reason:'fail'});say.textContent='Apple Pay approved the test. Nothing was charged. It works.'});x.mount('#pay');
+</script></body></html>

@@ -2,7 +2,7 @@
 <!-- v: inline-logo -->
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8"><script>if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname))location.replace('https:'+location.href.slice(5))</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Scentral SG — Fragrance Decants</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Cinzel:wght@400;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
@@ -2181,6 +2181,7 @@ nav [data-logo] { view-transition-name: logo; }
     <li><a href="#collection">Collection</a></li>
     <li><a href="#buy">Shop</a></li>
     <li><a href="#" id="openQuiz">Find My Scent</a></li>
+    <li><a href="#" data-rewards data-acct>Sign in</a></li>
     <li><a class="app-btn" href="../" data-cta="short">Notify me</a></li>
     <li><button class="nav-cart" id="openCart" aria-label="Open cart"><svg class="bag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 7h12l-1.5 12h-9z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg><span class="nc-label">Cart</span><span class="cart-count" id="cartCount">0</span></button></li>
   </ul>
@@ -2209,6 +2210,7 @@ nav [data-logo] { view-transition-name: logo; }
     <li><a href="#collection" data-mobile-link>Collection</a></li>
     <li><a href="#buy" data-mobile-link>Shop</a></li>
     <li><a href="#" data-mobile-link id="openQuizMobile">Find My Scent</a></li>
+    <li><a href="#" data-mobile-link data-rewards data-acct>Sign in</a></li>
     <li><a href="#request" data-mobile-link>Request a Scent</a></li>
   </ul>
   <div class="mobile-menu-foot">
@@ -3837,21 +3839,23 @@ const Vial = (() => {
   const NOTE = { 'First Spray': 'lemon', 'Top Note': 'bergamot', 'Heart Note': 'lavender', 'Base Note': 'oud' };
   const PERK = { 'Heart Note': ', and first look at new scents', 'Base Note': ', and a free 2ml vial when you get here' };
   const box = (s, k) => ({ get: () => { try { return s.getItem(k); } catch { return null; } }, set: (v) => { try { v ? s.setItem(k, v) : s.removeItem(k); } catch {} } });
-  const token = box(localStorage, 'scentral_token'), pending = box(localStorage, 'scentral_pending'), saved = box(sessionStorage, 'scentral_delivery');
+  const token = box(localStorage, 'scentral_token'), pending = box(localStorage, 'scentral_pending'), saved = box(localStorage, 'scentral_delivery');
   const S = { step: '', email: '', name: '', phone: '', addr: '', notes: '', use: false, err: '', me: null, paid: null, then: 'delivery', ...JSON.parse(saved.get() || '{}') };
   const $ = (q) => document.querySelector(q), esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const cash = (c) => fmt(c / 100);
   const ck = document.createElement('div'); ck.className = 'ck'; ck.id = 'ck'; document.body.append(ck);
   const logo = $('[data-logo]').src, BUY = ['email', 'code', 'delivery', 'payment'];
 
+  /** The menu says who's signed in, on every page load. */
+  const paint = () => { for (const a of document.querySelectorAll('[data-acct]')) a.textContent = S.me ? `My rewards: ${S.me.points} ${S.me.points === 1 ? 'point' : 'points'}` : token.get() ? 'My rewards' : 'Sign in'; };
   async function call(path, body) {
     let r; try {
       r = await fetch(API + path, { method: body ? 'POST' : 'GET', headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(token.get() ? { Authorization: `Bearer ${token.get()}` } : {}) }, body: body && JSON.stringify(body) });
     } catch { throw Object.assign(new Error('We can’t connect right now. Check your internet and try again.'), { status: 0 }); }
     const d = await r.json().catch(() => ({}));
-    if (r.status === 401) { token.set(null); S.me = null; }
+    if (r.status === 401) { token.set(null); S.me = null; paint(); }
     if (!r.ok) throw Object.assign(new Error(d.error || 'Something went wrong. Please try again.'), { status: r.status });
-    if (d.me) S.me = d.me;
+    if (d.me) { S.me = d.me; paint(); }
     return d;
   }
 
@@ -3989,7 +3993,7 @@ const Vial = (() => {
 
   ck.addEventListener('submit', async (e) => { e.preventDefault();
     for (const i of ck.querySelectorAll('.t')) if (i.id in S) S[i.id] = i.value.trim();
-    if (S.step === 'delivery') { saved.set(JSON.stringify({ name: S.name, phone: S.phone, addr: S.addr, notes: S.notes })); return show('payment'); }
+    if (S.step === 'delivery') { saved.set(JSON.stringify({ name: S.name, phone: S.phone, addr: S.addr })); return show('payment'); }
     busy(true);
     try {
       if (S.step === 'email') { await call('/shop/start', { email: S.email }); show('code'); $('#code').focus(); }
@@ -4003,7 +4007,7 @@ const Vial = (() => {
     if (act === 'again') return show(S.me && S.name ? 'payment' : 'delivery');
     if (act === 'retry') { S.err = ''; return show('payment'); }
     if (act === 'use') { S.use = !S.use; const y = ck.scrollTop; S.err = ''; show('payment'); ck.scrollTop = y; return; }
-    if (act === 'signout') { window.scLast?.([]); try { await call('/shop/signout', {}); } catch {} token.set(null); saved.set(null); Object.assign(S, { me: null, email: '', name: '', phone: '', addr: '', notes: '', use: false }); return show('email'); }
+    if (act === 'signout') { window.scLast?.([]); try { await call('/shop/signout', {}); } catch {} token.set(null); saved.set(null); Object.assign(S, { me: null, email: '', name: '', phone: '', addr: '', notes: '', use: false }); paint(); return show('email'); }
     if (act === 'resend') { try { await call('/shop/start', { email: S.email }); fail(new Error('New code sent.')); } catch (x) { fail(x); } } });
   $('#checkoutBtn').addEventListener('click', () => enter('delivery'));
   document.addEventListener('click', (e) => { const a = e.target.closest('[data-rewards]'); if (a) { e.preventDefault(); enter('rewards'); } });
@@ -4011,6 +4015,7 @@ const Vial = (() => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(true); });
   if (/[?&]payment_intent/.test(location.search)) history.replaceState(null, '', location.pathname);   // don't leave Stripe's codes in the address
   tidy(); check(true);
+  paint(); if (token.get()) call('/shop/me').catch(() => {});   // signed in before: signed in now
 })();
 </script>
 </body>
