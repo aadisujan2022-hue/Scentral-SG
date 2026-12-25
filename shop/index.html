@@ -128,6 +128,20 @@ nav {
   cursor: pointer;
   transition: border-color .25s, color .25s, background .25s;
 }
+.app-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 18px;
+  background-image: linear-gradient(135deg, #f4d58d 0%, #d9a84e 55%, #c08f3e 100%); color: var(--bg);
+  font-family: 'Cinzel', serif; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+  text-decoration: none; white-space: nowrap; box-shadow: 0 8px 28px -10px rgba(226,180,90,0.55);
+}
+.app-btn:hover { background-image: linear-gradient(135deg, #f8e2a8 0%, #e6b862 55%, #cf9c47 100%); }
+.app-btn:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+.nav-menu .app-btn { color: var(--bg); font-size: 0.66rem; letter-spacing: 0.14em; }
+.app-band { padding: 72px 24px; text-align: center; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface); }
+.app-band h2 { font-family: 'Playfair Display', serif; font-weight: 400; font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; color: var(--cream); }
+.app-band h2 em { color: var(--gold); }
+.app-band p { max-width: 34rem; margin: 18px auto 30px; color: var(--gray); line-height: 1.7; }
+.app-band .app-btn { min-height: 52px; padding: 0 34px; font-size: 0.78rem; }
 .nav-cart:hover { border-color: var(--gold); color: var(--cream); background: rgba(220,197,156,0.06); }
 .cart-count {
   display: inline-block;
@@ -2017,6 +2031,10 @@ footer {
   .cart-line.v2 .qty-mini { justify-content: flex-start; }
 }
 
+@media (max-width: 1240px) and (min-width: 881px) { nav { padding-left: 24px; padding-right: 24px; } .nav-menu { gap: 18px; } .logo-word { display: none; } }
+@media (max-width: 880px) { .nav-mobile .app-btn { min-height: 40px; padding: 0 14px; } }
+@media (max-width: 560px) { .logo-word { display: none; } }
+@media (max-width: 360px) { nav { padding-left: 12px; padding-right: 12px; } .nav-mobile { gap: 6px; } .nav-mobile .app-btn { padding: 0 9px; font-size: 0.58rem; letter-spacing: 0.08em; } }
 </style>
 </head>
 <body>
@@ -2048,11 +2066,13 @@ footer {
     <li><a href="#collection">Collection</a></li>
     <li><a href="#buy">Shop</a></li>
     <li><a href="#" id="openQuiz">Find My Scent</a></li>
+    <li><a class="app-btn" href="../" data-cta="short">Notify me</a></li>
     <li><button class="nav-cart" id="openCart" aria-label="Open cart"><svg class="bag" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 7h12l-1.5 12h-9z"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7"/></svg><span class="nc-label">Cart</span><span class="cart-count" id="cartCount">0</span></button></li>
   </ul>
 
   <!-- Mobile-only controls -->
   <div class="nav-mobile">
+    <a class="app-btn" href="../" data-cta="short">Notify me</a>
     <button class="nav-cart nav-cart-mobile" id="openCartMobile" aria-label="Open cart">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 7h12l-1.5 11h-9z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
       <span class="cart-count" id="cartCountMobile">0</span>
@@ -2229,6 +2249,11 @@ footer {
 <!-- SHOP: browse + build in one place -->
 
 <!-- CHRISTMAS GIFT SETS (Dec 2026) -->
+<section class="app-band" id="app">
+  <h2>The whole shop, <em>in your pocket.</em></h2>
+  <p>Find your scent, check the notes and order your decants from the Scentral SG iPhone app. Coming soon.</p>
+  <a class="app-btn" href="../" data-cta="long">Tell me when it’s out</a>
+</section>
 <section id="xmas" class="xm-wrap">
   <div class="xm-snow" aria-hidden="true"></div>
   <div class="section-head xm-head">
@@ -3781,6 +3806,16 @@ renderCart();
 renderShowcaseRail();
 renderStage(buyState.cologne);
 renderReviews();
+</script>
+<script>
+/* LAUNCH DAY: paste the App Store link here too, and remove "Coming soon." from the app section.
+   Same buttons as the main page: they say "Notify me" until the link is in. */
+const SHOP_APP_URL = '';
+document.querySelectorAll('[data-cta]').forEach((a) => {
+  const short = a.dataset.cta === 'short';
+  a.href = SHOP_APP_URL || 'https://wa.me/6587636011?text=' + encodeURIComponent('Hi Scentral SG! Tell me when the app is out.');
+  a.textContent = SHOP_APP_URL ? (short ? 'Download' : 'Download the app') : (short ? 'Notify me' : 'Tell me when it’s out');
+});
 </script>
 </body>
 </html>
