@@ -36,7 +36,10 @@ header::before { content:""; position:absolute; inset:0 0 -26px; z-index:-1; bac
 .logo { display:flex; align-items:center; gap:14px; text-decoration:none; color:var(--cream); }
 .logo img { width:46px; height:auto; }
 .logo .caps { color:var(--cream); }
-header .cta { min-height:46px; padding:10px 22px; font-size:.68rem; }
+header .cta { min-height:46px; padding:10px 22px; font-size:.68rem; white-space:nowrap; }
+.actions { display:flex; align-items:center; gap:clamp(12px,2vw,28px); }
+.web { display:inline-flex; align-items:center; min-height:46px; padding:0 18px; border:1px solid rgba(220,197,156,.38); font-size:.84rem; line-height:1.3; white-space:nowrap; text-decoration:none; transition:color .25s,border-color .25s; }
+.web:hover { color:var(--gold); border-color:var(--gold); }
 
 /* Without motion (or without JavaScript) this is a plain page of sections. */
 .scene { padding:clamp(56px,9vw,110px) clamp(20px,6vw,90px); display:grid; gap:20px; justify-items:center; text-align:center; }
@@ -85,7 +88,8 @@ footer a { padding:10px 4px; text-underline-offset:4px; }
 .live #s5 .copy { left:50%; translate:-50% -50%; width:min(44vw,640px); justify-items:center; text-align:center; }
 
 @media (max-width:760px),(max-aspect-ratio:85/100) {
-  header .cta { padding:10px 16px; font-size:.64rem; letter-spacing:.12em; }
+  header .cta { padding:10px 14px; font-size:.64rem; letter-spacing:.1em; }
+  .web { font-size:.78rem; padding:0 11px; } .actions { gap:9px; }
   .logo .caps { display:none; }
   body { font-size:1rem; line-height:1.65; }
   .live .copy,.live .copy.l,.live .copy.r { left:24px; right:24px; width:auto; top:calc(12*var(--vh)); translate:none; text-align:center; justify-items:center; gap:12px; }
@@ -100,13 +104,14 @@ footer a { padding:10px 4px; text-underline-offset:4px; }
   .live #s5 .copy { left:24px; right:24px; width:auto; translate:none; }
 }
 @media (max-width:760px) and (max-height:700px) { .live .copy p { font-size:.93rem; line-height:1.5; } }
+@media (max-width:350px) { .web { padding:0 7px; font-size:.72rem; } header .cta { padding:10px; } header { gap:8px; } }
 </style>
 </head>
 <body>
 <div class="glow"></div>
 <header>
   <a class="logo" href="#top" aria-label="Scentral SG, back to top"><img src="logo-mark.png" width="240" height="223" alt=""><span class="caps">Scentral SG</span></a>
-  <a class="cta" data-cta="short" href="https://wa.me/6587636011">Get the app</a>
+  <div class="actions"><a class="web" href="shop/">Continue on the web</a><a class="cta" data-cta="short" href="https://wa.me/6587636011">Get the app</a></div>
 </header>
 <main id="top">
   <div class="stage">
