@@ -103,6 +103,7 @@ footer a { padding:10px 4px; text-underline-offset:4px; }
   .live .phone { height:calc(52*var(--vh)); padding:6px; }
   .live ol { width:100%; grid-template-areas:"x"; } .live ol li { grid-area:x; opacity:0; border:0; padding:0; transition:opacity .3s; } .live ol li.on { opacity:1; }
   .live #s5 .copy { left:24px; right:24px; width:auto; translate:none; top:calc(12*var(--vh) + 34px); }   /* clears the top bar once the footer is up */
+  .live #s5 .caps { visibility:hidden; }
 }
 @media (max-width:760px) and (max-height:700px) { .live .copy p { font-size:.93rem; line-height:1.5; } }
 @media (max-width:350px) { header .cta,.web { padding:0 9px; font-size:.73rem; } header { gap:8px; } }
@@ -196,7 +197,7 @@ fetch('catalog.json').then(r => r.json()).then(c => { document.getElementById('c
 if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
   const $ = id => document.getElementById(id), root = document.documentElement;
   const stage = document.querySelector('.stage'), vialbox = $('vialbox'), phonebox = $('phonebox'), ring = $('ring');
-  const scenes = [...document.querySelectorAll('.scene')].map(el => ({ el, at: +el.dataset.at }));
+  const scenes = [...document.querySelectorAll('.scene')].map(el => ({ el, at: +el.dataset.at, lines: [...(el.querySelector('.copy')?.children || [])] }));
   const shots = [...phonebox.querySelectorAll('img')], steps = [...$('steps').children];
   root.classList.add('live');
   stage.append(vialbox, phonebox);   // they travel between scenes, so they can't live inside one
@@ -252,16 +253,19 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
   const span = (u, a, b) => ease(clamp((u - a) / (b - a)));
   const mix = (a, b, t) => a + (b - a) * t;
 
-  /* ---- Lingering. At each stop [from, to, screens] the timeline only creeps from "from" to "to" while you scroll
-     that many screens, so a little extra scrolling nudges the vial instead of sending it away. ---- */
-  const STOPS = [[.96, 1.06, .75], [1.97, 2.09, .75], [3.14, 3.26, .75], [4.02, 4.14, .45], [4.5, 4.6, .45], [4.92, 5.04, .45], [5.97, 6, .3]];
-  const KNOTS = [[0, 0]];                                              // [screens scrolled, timeline]
-  for (const [a, b, len] of STOPS) { const [s, u] = KNOTS.at(-1); KNOTS.push([s + a - u, a], [s + a - u + len, b]); }
+  /* ---- Lingering. Each stop is [from, to, screens]: once its words are all in, the timeline only creeps from "from"
+     to "to" while you scroll that many screens. Between stops it speeds up and slows down softly. ---- */
+  const STOPS = [[0, .08, .3], [.96, 1.06, 1.35], [1.97, 2.08, 1.35], [3.14, 3.26, 1.35], [4.02, 4.14, .85], [4.5, 4.6, .85], [4.92, 5.04, .85], [5.97, 6, .5]];
+  const KNOTS = [];                                                    // [screens scrolled, timeline]; odd steps are holds
+  for (const [a, b, len] of STOPS) { const [s, u] = KNOTS.at(-1) || [0, 0]; KNOTS.push([s + a - u, a], [s + a - u + len, b]); }
   const END = KNOTS.at(-1)[0];
-  document.documentElement.style.setProperty('--screens', END + 1);
-  const between = (v, i, o) => { let k = 1; while (k < KNOTS.length - 1 && v > KNOTS[k][i]) k++; const a = KNOTS[k - 1], b = KNOTS[k]; return mix(a[o], b[o], clamp((v - a[i]) / (b[i] - a[i]))); };
-  const timeline = s => between(s, 0, 1), scrollFor = u => between(u, 1, 0);
+  root.style.setProperty('--screens', END + 1);
+  const step = (v, i) => { let k = 1; while (k < KNOTS.length - 1 && v > KNOTS[k][i]) k++; const a = KNOTS[k - 1][i]; return [k, clamp((v - a) / (KNOTS[k][i] - a))]; };
+  const timeline = s => { const [k, f] = step(s, 0); return mix(KNOTS[k - 1][1], KNOTS[k][1], k % 2 ? f : mix(f, ease(f), .75)); };
+  const scrollFor = u => { const [k, f] = step(u, 1); return mix(KNOTS[k - 1][0], KNOTS[k][0], f); };
+  const closeUp = s => { const [k, f] = step(s, 0); return k % 2 ? f : 1 - ease(f); };   // a slow push-in during a hold
 
+  let pos = -1, near = 0;
   let sway = 0, swing = 0;                                             // the vial keeps rocking a moment after it arrives
   let W = 0, H = 0, tall = false, now = -1, goal = 0, px = 0, py = 0, tx = 0, ty = 0, raf = 0;
   function measure() {
@@ -280,13 +284,14 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
     draw(cap > 0 ? Math.round(mix(TURN, LAST, cap)) : Math.round(t * TURN) % TURN);
 
     const lean = Math.sin(t * Math.PI) * (k % 2 ? -10 : 10);           // leans into each move
-    const x = at(2) / 100 * W + px * 14 + sway * W * .0022, y = at(3) / 100 * H + py * 10, s = at(4) / 72.8;
-    vialbox.style.transform = `translate(${x}px,${y}px) scale(${s}) rotate(${at(5) + lean + sway}deg)`;
+    const x = at(2) / 100 * W + px * 14 + sway * W * .0022, y = at(3) / 100 * H + py * 10, s = at(4) / 72.8 * (1 + near * .055);
+    vialbox.style.transform = `translate(${x}px,${y}px) scale(${s}) rotate(${at(5) + lean + sway + near * (k % 2 ? -2.5 : 2.5)}deg)`;
 
-    for (const { el, at: c } of scenes) {
+    for (const { el, at: c, lines } of scenes) {
       const long = c === 4 ? .95 : 0, d = u < c ? c - u : Math.max(0, u - c - long);
       const o = c === 6 ? span(u, 5.6, 5.95) : c === 0 ? 1 - span(u, .12, .5) : 1 - span(d, c === 3 ? .3 : .24, .5);
       el.style.opacity = o; el.style.transform = `translateY(${(u < c ? 1 : -1) * (1 - o) * 46}px)`; el.classList.toggle('on', o > .5);
+      if (c < 6) lines.forEach((li, i) => { const q = u < c ? 1 - span(d, .22 - i * .045, .46 - i * .045) : 1; li.style.opacity = q; li.style.translate = `0 ${(1 - q) * 26}px`; });
     }
 
     const P = tall ? PHONE.tall : PHONE.wide, up = span(u, 3.55, 4), end = span(u, 5.2, 5.8);
@@ -324,16 +329,18 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
   let last = 0;
   function tick(t) {
     const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
-    goal = timeline(clamp(scrollY / H, 0, END));
+    const to = clamp(scrollY / H, 0, END); pos = pos < 0 ? to : pos + (to - pos) * (1 - Math.exp(-dt * 4));
+    if (Math.abs(to - pos) < .0005) pos = to;
+    near = closeUp(pos); goal = timeline(to);
     const was = now;
-    now = now < 0 ? goal : now + (goal - now) * (1 - Math.exp(-dt * 6.5));
+    now = now < 0 ? goal : now + (goal - now) * (1 - Math.exp(-dt * 4.2));
     const speed = was < 0 ? 0 : clamp((now - was) / dt, -2.5, 2.5);
-    swing += (speed * 55 - sway * 26 - swing * 2.6) * dt; sway = clamp(sway + swing * dt, -9, 9);
+    swing += (speed * 30 - sway * 11 - swing * 2.4) * dt; sway = clamp(sway + swing * dt, -7, 7);
     if (now === goal && Math.abs(sway) + Math.abs(swing) < .03) sway = swing = 0;
     px += (tx - px) * .06; py += (ty - py) * .06;
     if (Math.abs(goal - now) < .0005) now = goal;
     paint(now, dt);
-    const busy = now !== goal || sway || swing || puffs.length || (now > 2.9 && now < 3.4) || Math.abs(tx - px) + Math.abs(ty - py) > .004;
+    const busy = now !== goal || pos !== to || sway || swing || puffs.length || (now > 2.9 && now < 3.4) || Math.abs(tx - px) + Math.abs(ty - py) > .004;
     raf = busy ? requestAnimationFrame(tick) : 0;
   }
   function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
