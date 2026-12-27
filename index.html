@@ -268,7 +268,9 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
   for (const step of [39, 13, 6, 3, 1]) for (let i = 0; i <= LAST; i += step) if (!seen.has(i)) { seen.add(i); order.push(i); }
   let next = 0, soaking = false;
   function load() {
-    if (next >= order.length) { if (!soaking && !navigator.connection?.saveData) { soaking = true; soak(['a', 'turn', 'b']); } return; }
+    // The splash comes right after the first few pictures: it's one quick file, and the first thing people should see move.
+    if (next >= 10 && !soaking && !navigator.connection?.saveData) { soaking = true; soak(['a', 'turn', 'b']); }
+    if (next >= order.length) return;
     const i = order[next++], im = new Image();
     im.src = dir + String(i).padStart(3, '0') + '.webp';
     im.decode().then(() => {
