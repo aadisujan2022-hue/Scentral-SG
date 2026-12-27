@@ -2151,6 +2151,19 @@ footer {
 nav [data-logo] { view-transition-name: logo; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+
+/* Membership levels under the points strip, and the way to the next one. */
+.tiers { border: 1px solid var(--border); border-top: 0; background: var(--bg); padding: 30px 32px 10px; }
+.tiers > h3 { font: 400 1.5rem/1.25 'Playfair Display', serif; color: var(--cream); margin: 0 0 18px; }
+.tiers .levels { grid-template-columns: repeat(4, 1fr); margin: 0 0 14px; }
+.tiers .levels h3 { font: 400 1.15rem/1.35 'Playfair Display', serif; color: var(--cream); margin: 0 0 6px; } .tiers .levels .you { display: inline-block; }
+.tiers .levels p { color: var(--gray); margin: 0 0 6px; } .levels .mine h3 { color: var(--gold2); }
+.tiers-join { margin: 0 0 16px; } .tiers-join a { display: inline-block; padding: 10px 0; color: var(--gold2); text-underline-offset: 4px; }
+.climb { margin: 0 0 26px; } .climb-top { display: flex; justify-content: space-between; gap: 12px; font: 500 .95rem/1.4 'Inter', sans-serif; color: var(--cream); } .climb-top span { color: var(--gray); }
+.climb-bar { display: block; height: 8px; margin: 10px 0 12px; background: rgba(220,197,156,.18); } .climb-bar b { display: block; height: 100%; min-width: 4px; background: linear-gradient(90deg, #c08f3e, #f4d58d); }
+.climb p { margin: 0; color: var(--gray); font-size: 1rem; } .climb p b { color: var(--cream); font-weight: 500; }
+@media (max-width: 980px) { .tiers .levels { grid-template-columns: 1fr 1fr; } .tiers .levels > div:nth-child(3) { border-left: 0; padding-left: 0; } }
+@media (max-width: 700px) { .tiers { padding: 26px 20px 6px; } .tiers .levels { grid-template-columns: 1fr; } .tiers .levels > div { display: grid; grid-template-columns: 56px 1fr; column-gap: 16px; align-content: start; } .tiers .levels img { grid-row: 1 / span 3; height: 44px; margin: 4px 0 0; } .tiers .levels p { margin: 0 0 2px; } }
 .x-find { display: flex; gap: 10px; max-width: 620px; margin: 0 auto 18px; }
 .x-find input, .x-find select { min-height: 46px; background: var(--bg); border: 1px solid var(--border); border-radius: 0; color: var(--cream); font: inherit; font-size: 16px; padding: 0 14px; }
 .x-find select { appearance: none; -webkit-appearance: none; padding-right: 40px; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23dcc59c' stroke-width='1.5'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center; }
@@ -2211,6 +2224,8 @@ nav [data-logo] { view-transition-name: logo; }
   .sc-card::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .3s; background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 30%), rgba(255,226,160,.20), transparent 70%); }
   .sc-card:hover::after { opacity: 1; }
 }
+/* The name sits level with the bottom of the logo. */
+nav .logo-mark, .footer-logo { align-items: flex-end; } nav .logo-word { line-height: 1; margin-bottom: -1.5px; }
 </style>
 </head>
 <body>
@@ -2500,7 +2515,7 @@ nav [data-logo] { view-transition-name: logo; }
         </div>
       </div>
     </div>
-    <div class="earn-strip"><span class="vial" aria-hidden="true"><canvas width="269" height="1125"></canvas></span><div><h3>Every order earns points</h3><p>100 points is S$5 off, and you earn faster the more you order.</p><span class="pbar" hidden><b></b></span></div><a href="#" class="btn-ghost" data-rewards>My rewards</a></div>
+    <div class="earn-strip"><span class="vial" aria-hidden="true"><canvas width="269" height="1125"></canvas></span><div><h3>Every order earns points</h3><p>100 points is S$5 off, and you earn faster the more you order.</p><span class="pbar" hidden><b></b></span></div><a href="#" class="btn-ghost" data-rewards>My rewards</a></div><div class="tiers" id="tiers"></div>
   </div>
 </div>
 
@@ -3838,12 +3853,20 @@ const Vial = (() => {
   const ck = document.createElement('div'); ck.className = 'ck'; ck.id = 'ck'; document.body.append(ck);
   const logo = $('[data-logo]').src, BUY = ['email', 'code', 'delivery', 'payment'];
 
+  /** The levels, for people who aren't signed in yet. Same as server/rewards.ts (checked by server/levels.test.mjs). */
+  const LEVELS = [{ name: 'First Spray', from: 0, rate: 1 }, { name: 'Top Note', from: 5000, rate: 1.1 }, { name: 'Heart Note', from: 15000, rate: 1.25 }, { name: 'Base Note', from: 40000, rate: 1.5 }];
+  const levelCards = (levels, L) => `<div class="levels">${levels.map((l, i) => `<div${i === L ? ' class="mine"' : ''}>${typeof NOTE_IMG === 'object' && NOTE_IMG[NOTE[l.name]] ? `<img src="${NOTE_IMG[NOTE[l.name]]}" alt="">` : ''}<h3>${l.name}${i === L ? '<span class="you">You’re here</span>' : ''}</h3><p>${l.from ? `From S$${l.from / 100} spent` : 'When you join, free'}</p><p>${l.rate} point${l.rate === 1 ? '' : 's'} for every S$1${PERK[l.name] || ''}</p></div>`).join('')}</div>`;
+  /** How far the next level is. */
+  const climb = (me) => { const sp = me.spentCents, L = me.levels.findIndex((l) => l.name === me.level), now = me.levels[L], next = me.levels[L + 1], part = next ? Math.round((sp - now.from) / (next.from - now.from) * 100) : 100;
+    return `<div class="climb"><div class="climb-top"><b>${now.name}</b><span>${next ? next.name : 'Top level'}</span></div><span class="climb-bar" role="img" aria-label="${next ? `${part}% of the way to ${next.name}` : 'Top level reached'}"><b style="width:${part}%"></b></span><p>${next ? `Spend <b>${cash(next.from - sp)}</b> more on scents to reach ${next.name}.` : 'You’re at the top level.'}</p></div>`; };
+
   /** The menu says who's signed in, on every page load. */
   const paint = () => { for (const a of document.querySelectorAll('[data-acct]')) a.textContent = S.me ? `Rewards: ${S.me.points}` : token.get() ? 'My rewards' : 'Sign in';
     const m = S.me, R = m && m.reward, e = $('.earn-strip'); if (!e) return; const f = m ? (m.points % R.points) / R.points : 0;
     e.querySelector('h3').textContent = m ? `You have ${m.points} ${m.points === 1 ? 'point' : 'points'}` : 'Every order earns points';
     e.querySelector('p').textContent = !m ? '100 points is S$5 off, and you earn faster the more you order.' : m.points >= R.points ? `${cash(R.cents)} off is ready. We’ll take it off your next order for you.` : `${R.points - m.points} more and we’ll take ${cash(R.cents)} off for you.`;
-    const v = e.querySelector('.pbar'); v.hidden = !m; if (m && v.dataset.to !== String(f)) { v.outerHTML = Vial.bar(f, 0); Vial.mount(e); } };
+    const v = e.querySelector('.pbar'); v.hidden = !m; if (m && v.dataset.to !== String(f)) { v.outerHTML = Vial.bar(f, 0); Vial.mount(e); }
+    const box = $('#tiers'); if (box) box.innerHTML = `<h3>${m ? 'Your membership' : 'The more you order, the faster you earn'}</h3>${m ? climb(m) : ''}${levelCards(m ? m.levels : LEVELS, m ? m.levels.findIndex((l) => l.name === m.level) : -1)}${m ? '' : '<p class="tiers-join"><a href="#" data-rewards>Sign in to see your level</a></p>'}`; };
   async function call(path, body) {
     let r; try {
       r = await fetch(API + path, { method: body ? 'POST' : 'GET', headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(token.get() ? { Authorization: `Bearer ${token.get()}` } : {}) }, body: body && JSON.stringify(body) });
@@ -3900,12 +3923,13 @@ const Vial = (() => {
     checking: () => `<h2>Checking your <em>payment</em></h2><p>${esc(S.err) || 'This takes a few seconds. Please keep this page open.'}</p>${S.err ? '<button class="go" data-do="check">Check again</button><p></p><button class="link" data-do="again">I didn’t pay. Take me back to payment</button>' : ''}`,
     done: () => { const t = S.paid, R = S.me.reward, left = S.me.points; return `<h2>Paid. <em>Thank you.</em></h2><p>Order <b>${esc(t.no)}</b>. Your confirmation is on its way to <b>${esc(S.me.email)}</b>, and we’ll message you when your order is on the way.</p>
       <div class="rw">${Vial.html()}<div><div class="big"><span data-count="${t.earn}">+${t.earn}</span><small>points</small></div>${poured(left, t.earn, R)}<p style="margin:14px 0 0">You now have <b>${left} points</b>. ${left >= R.points ? `You can use ${R.points} for ${cash(R.cents)} off your next order.` : `${R.points - left} more gets you ${cash(R.cents)} off.`}</p></div></div>
+      <h3>Your membership</h3>${climb(S.me)}
       <div class="ck-bag">${rows(t)}</div><p></p><button class="go" data-go="rewards">See my rewards</button><p style="margin:26px 0 0">Follow us for new scents and videos</p>${document.querySelector('#follow .follow-row')?.outerHTML || ''}`; },
-    rewards: () => { const { points: p, spentCents: sp, levels, reward: R } = S.me, L = levels.findIndex((l) => l.name === S.me.level), next = levels[L + 1];
+    rewards: () => { const { points: p, levels, reward: R } = S.me, L = levels.findIndex((l) => l.name === S.me.level);
       return `<h2>Your <em>rewards</em></h2><p>Every order earns points. Every ${R.points} points is ${cash(R.cents)} off.</p>
       <div class="rw">${Vial.html()}<div><div class="big"><span data-count="${p}">${p}</span><small>points</small></div>${Vial.bar((p % R.points) / R.points, 0)}<p style="margin:14px 0 0">${p >= R.points ? `<b>${cash(R.cents)} off is ready. We’ll take it off your next order for you.</b> ` : ''}${R.points - (p % R.points)} more points gets you ${p >= R.points ? 'another ' : ''}${cash(R.cents)} off.</p></div></div>
-      <h3>Your scent gets deeper as you go</h3><p>${next ? `Spend <b>${cash(next.from - sp)}</b> more on scents to reach ${next.name}.` : 'You’re at the top level.'}</p>
-      <div class="levels">${levels.map((l, i) => `<div>${typeof NOTE_IMG === 'object' && NOTE_IMG[NOTE[l.name]] ? `<img src="${NOTE_IMG[NOTE[l.name]]}" alt="">` : ''}<h3>${l.name}${i === L ? '<span class="you">You’re here</span>' : ''}</h3><p>${l.from ? `From S$${l.from / 100} spent` : 'When you join, free'}</p><p>${l.rate} point${l.rate === 1 ? '' : 's'} for every S$1${PERK[l.name] || ''}</p></div>`).join('')}</div>
+      <h3>Your scent gets deeper as you go</h3>${climb(S.me)}
+      ${levelCards(levels, L)}
       <h3>How it works</h3><p>You earn points on scents, not on delivery. When you have enough, we take ${cash(R.cents)} off at checkout for you, once per order. You can save them for later if you like. Using points never costs you free delivery. Points last 12 months after your latest order.</p><button class="link" data-do="signout">Sign out</button>`; },
   };
 
