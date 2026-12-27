@@ -59,10 +59,13 @@ ol li { color:var(--cream); }
 .phone img + img { opacity:0; }
 footer { display:flex; justify-content:center; gap:28px; padding:22px 20px max(22px,env(safe-area-inset-bottom)); font-size:.9rem; color:var(--gray); }
 footer a { padding:10px 4px; text-underline-offset:4px; }
-.social { display:flex; gap:4px; }
-footer .social a { display:grid; place-items:center; width:44px; height:44px; padding:0; color:inherit; transition:color .2s; }
-footer .social a:hover, footer .social a:focus-visible { color:var(--gold,#d9b45a); }
-.social svg { width:20px; height:20px; fill:currentColor; }
+.social { display:flex; gap:2px; }
+.social a { display:grid; place-items:center; width:44px; height:44px; color:var(--gold); transition:color .2s; }
+.social a:hover, .social a:focus-visible { color:#fff; }
+.social svg { width:21px; height:21px; fill:currentColor; }
+.foot .social { display:none; }
+@media (max-width:900px) { header .social { display:none; } }
+@media (max-width:760px),(max-aspect-ratio:85/100) { header .social { display:none; } .live .foot .social { display:flex; gap:10px; } }
 footer { align-items:center; }
 @media (max-width:420px) { footer { gap:14px; } }
 
@@ -106,6 +109,7 @@ footer { align-items:center; }
   .live #s3 .big { font-size:min(13vw,8vh); } .live #s3 .big.a { top:calc(12*var(--vh)); } .live #s3 .big.b { top:auto; bottom:calc(6*var(--vh)); }
   .live #s0 .foot { left:24px; right:24px; bottom:calc(4.5*var(--vh)); justify-content:center; }
   .live #s0 .foot p { display:none; }
+  .live #s0 .foot { flex-direction:column; align-items:center; gap:2px; bottom:max(calc(1.2*var(--vh)),env(safe-area-inset-bottom)); }
   .live .phone { height:calc(52*var(--vh)); padding:6px; }
   .live ol { width:100%; grid-template-areas:"x"; } .live ol li { grid-area:x; opacity:0; border:0; padding:0; transition:opacity .3s; } .live ol li.on { opacity:1; }
   .live #s5 .copy { left:24px; right:24px; width:auto; translate:none; top:calc(12*var(--vh) + 34px); }   /* clears the top bar once the footer is up */
@@ -132,13 +136,24 @@ footer { align-items:center; }
 @keyframes rise { from { opacity:0; transform:translateY(24px); } }
 @keyframes partA { from { opacity:0; transform:translateX(9vw); clip-path:inset(-10% 0 -20% 100%); } to { clip-path:inset(-10% -10% -20% -10%); } }
 @keyframes partB { from { opacity:0; transform:translateX(-9vw); clip-path:inset(-10% 100% -20% 0); } to { clip-path:inset(-10% -10% -20% -10%); } }
+/* ---- Follow us ---- */
+.follow { position:relative; z-index:4; display:grid; justify-items:center; gap:16px; padding:clamp(64px,9vw,110px) clamp(20px,6vw,90px); text-align:center; background:linear-gradient(180deg,#10162a,#0a0e1a); border-top:1px solid rgba(220,197,156,.16); }
+.follow h2 { margin:0; } .follow > p { margin:0 auto; max-width:none; }
+.follow-row { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; width:min(100%,860px); margin-top:14px; }
+.follow-row a { display:flex; align-items:center; gap:16px; min-height:88px; padding:18px 22px; text-align:left; text-decoration:none; color:#f4eee4; background:rgba(220,197,156,.05); border:1px solid rgba(220,197,156,.38); transition:color .25s,background .25s,transform .25s; }
+.follow-row svg { flex:none; width:32px; height:32px; fill:#e2b45a; transition:fill .25s; }
+.follow-row b { display:block; font:500 1.05rem/1.35 Inter,sans-serif; } .follow-row small { display:block; font:400 .86rem/1.4 Inter,sans-serif; color:#a7acbc; transition:color .25s; }
+.follow-row a:hover, .follow-row a:active { color:#0a0e1a; background:linear-gradient(135deg,#f4d58d 0%,#d9a84e 55%,#c08f3e 100%); transform:translateY(-3px); }
+.follow-row a:hover svg, .follow-row a:active svg { fill:#0a0e1a; } .follow-row a:hover small, .follow-row a:active small { color:#0a0e1a; }
+@media (max-width:760px) { .follow-row { grid-template-columns:1fr; gap:10px; } .follow-row a { min-height:72px; padding:14px 20px; } }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="so-instagram" viewBox="0 0 24 24"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></symbol><symbol id="so-tiktok" viewBox="0 0 24 24"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></symbol><symbol id="so-youtube" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></symbol></svg>
 <div class="glow"></div>
 <header>
   <a class="logo" href="#top" aria-label="Scentral SG, back to top"><img src="logo-mark.png" width="240" height="223" alt=""><span class="caps">Scentral SG</span></a>
-  <div class="actions"><a class="web" href="shop/">Continue on the web</a><a class="cta" data-cta="short" href="https://wa.me/6587636011">Get the app</a></div>
+  <div class="actions"><div role="group" class="social" aria-label="Social media"><a href="https://www.instagram.com/scentral_sg/" target="_blank" rel="noopener" aria-label="Scentral SG on Instagram"><svg aria-hidden="true"><use href="#so-instagram"/></svg></a><a href="https://www.tiktok.com/@scentral_sg" target="_blank" rel="noopener" aria-label="Scentral SG on TikTok"><svg aria-hidden="true"><use href="#so-tiktok"/></svg></a><a href="https://www.youtube.com/@scentral_SG" target="_blank" rel="noopener" aria-label="Scentral SG on YouTube"><svg aria-hidden="true"><use href="#so-youtube"/></svg></a></div><a class="web" href="shop/">Continue on the web</a><a class="cta" data-cta="short" href="https://wa.me/6587636011">Get the app</a></div>
 </header>
 <main id="top">
   <div class="stage">
@@ -147,7 +162,7 @@ footer { align-items:center; }
     <section class="scene" id="s0" data-at="0">
       <h1><span class="big a">Try Before</span> <em class="big b">You Buy.</em></h1>
       <div class="vialbox" id="vialbox"><div class="bob"><img class="vial" id="still" src="vial/l/000.webp" width="480" height="1500" alt="A small Scentral SG glass vial filled with amber cologne"></div></div>
-      <div class="foot"><p>Real cologne, hand-poured into a vial small enough to try first.</p><a class="cta" data-cta="long" href="https://wa.me/6587636011">Get the app</a></div>
+      <div class="foot"><p>Real cologne, hand-poured into a vial small enough to try first.</p><a class="cta" data-cta="long" href="https://wa.me/6587636011">Get the app</a><div role="group" class="social" aria-label="Social media"><a href="https://www.instagram.com/scentral_sg/" target="_blank" rel="noopener" aria-label="Scentral SG on Instagram"><svg aria-hidden="true"><use href="#so-instagram"/></svg></a><a href="https://www.tiktok.com/@scentral_sg" target="_blank" rel="noopener" aria-label="Scentral SG on TikTok"><svg aria-hidden="true"><use href="#so-tiktok"/></svg></a><a href="https://www.youtube.com/@scentral_SG" target="_blank" rel="noopener" aria-label="Scentral SG on YouTube"><svg aria-hidden="true"><use href="#so-youtube"/></svg></a></div></div>
     </section>
 
     <section class="scene" id="s1" data-at="1"><div class="copy l">
@@ -182,7 +197,13 @@ footer { align-items:center; }
     </div></section>
   </div>
 </main>
-<footer><a href="https://wa.me/6587636011">WhatsApp</a><a href="privacy.html">Privacy</a><div role="group" class="social" aria-label="Social media"><a href="https://www.instagram.com/scentral_sg/" target="_blank" rel="noopener" aria-label="Scentral SG on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a><a href="https://www.tiktok.com/@scentral_sg" target="_blank" rel="noopener" aria-label="Scentral SG on TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a><a href="https://www.youtube.com/@scentral_SG" target="_blank" rel="noopener" aria-label="Scentral SG on YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a></div></footer>
+<section class="follow" id="follow" aria-labelledby="followT">
+  <span class="caps">Follow us</span>
+  <h2 id="followT">See it <em>before you smell it.</em></h2>
+  <p>Watch our newest scent videos and see what’s in the shop.</p>
+  <div class="follow-row"><a href="https://www.instagram.com/scentral_sg/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#so-instagram"/></svg><span><b>Instagram</b><small>@scentral_sg</small></span></a><a href="https://www.tiktok.com/@scentral_sg" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#so-tiktok"/></svg><span><b>TikTok</b><small>@scentral_sg</small></span></a><a href="https://www.youtube.com/@scentral_SG" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#so-youtube"/></svg><span><b>YouTube</b><small>@scentral_SG</small></span></a></div>
+</section>
+<footer><a href="https://wa.me/6587636011">WhatsApp</a><a href="privacy.html">Privacy</a></footer>
 
 <script>
 /* LAUNCH DAY: paste the App Store link between the quotes. Every button then says "Download the app". */
@@ -222,7 +243,42 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
     for (let d = 0; d <= LAST; d++) { if (frames[f - d]) { best = f - d; break; } if (frames[f + d]) { best = f + d; break; } }
     if (best < 0 || best === drawn) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(frames[best], 0, 0, canvas.width, canvas.height); drawn = best;
+    fill();
   }
+
+  /* ---- The cologne: only the clear band above the label. 9 sheets (tipped back to front, 2 degrees apart) of
+     41 pictures (tipped side to side, 1.3 degrees apart), made by 3d/swish.py. ---- */
+  const BAND = { x: 130, y: 766, w: 220, h: 152 }, K = canvas.width / 480, sheets = [];
+  const cut = Object.assign(document.createElement('canvas'), { width: Math.round(BAND.w * K), height: Math.round(BAND.h * K) }), cx = cut.getContext('2d');
+  const mask = Object.assign(document.createElement('canvas'), { width: cut.width, height: cut.height });
+  {                                                                    // soft edges; the lower one follows the label's rim
+    const m = mask.getContext('2d'); m.scale(K, K); m.filter = 'blur(1.5px)';
+    m.beginPath(); m.moveTo(-9, 5); m.lineTo(BAND.w + 9, 5); m.lineTo(BAND.w + 9, 137); m.quadraticCurveTo(BAND.w / 2, 151, -9, 137); m.fill();
+  }
+  let side = 0, back = 0, vs = 0, vb = 0, clock = 0, shown = '', tilt = null, oldX = null, oldV = 0;
+  function fill() {
+    const i = Math.min(40, Math.max(0, Math.round((side + 26) / 1.3))); let j = Math.min(8, Math.max(0, Math.round(back / 2) + 4));
+    for (let d = 0; d < 9; d++) { if (sheets[j - d]) { j -= d; break; } if (sheets[j + d]) { j += d; break; } }
+    if (!sheets[j]) return; shown = i + ',' + j;
+    const w = cut.width, h = cut.height, X = Math.round(BAND.x * K), Y = Math.round(BAND.y * K);
+    cx.globalCompositeOperation = 'copy'; cx.drawImage(sheets[j], i % 7 * w, (i / 7 | 0) * h, w, h, 0, 0, w, h);
+    cx.globalCompositeOperation = 'destination-in'; cx.drawImage(mask, 0, 0);
+    ctx.globalCompositeOperation = 'destination-out'; ctx.drawImage(mask, X, Y);
+    ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(cut, X, Y); ctx.globalCompositeOperation = 'source-over';
+  }
+  /* The surface wants to stay level while the glass tips, is left behind when the glass speeds up, and swings back. */
+  function swish(dt, turn) {
+    if (tilt === null) return;
+    clock += dt;
+    const v = oldX === null ? 0 : (vialX - oldX) / W / dt, push = oldX === null ? 0 : (v - oldV) / dt; oldX = vialX; oldV = v;
+    const level = tilt + 4.8 * Math.sin(clock * 1.7) + 1.6 * Math.sin(clock * 2.35 + 1) - Math.max(-16, Math.min(16, push * 7));
+    const nod = 4.6 * Math.sin(clock * 1.7 + 1.7) + Math.max(-5, Math.min(5, turn * 4));
+    vs += ((level - side) * 42 - vs * 2.1) * dt; vb += ((nod - back) * 42 - vb * 2.6) * dt;
+    side = Math.max(-26, Math.min(26, side + vs * dt)); back = Math.max(-8, Math.min(8, back + vb * dt));
+    const at = Math.min(40, Math.max(0, Math.round((side + 26) / 1.3))) + ',' + Math.min(8, Math.max(0, Math.round(back / 2) + 4));
+    if (at !== shown && drawn >= 0) { const f = drawn; drawn = -1; draw(f); }
+  }
+  let vialX = 0;
   const order = [], seen = new Set();
   for (const step of [39, 13, 6, 3, 1]) for (let i = 0; i <= LAST; i += step) if (!seen.has(i)) { seen.add(i); order.push(i); }
   let next = 0;
@@ -235,6 +291,12 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
       if (i === 0) $('still').replaceWith(canvas);
       wake();
     }).catch(() => {}).finally(load);
+  }
+  async function pour() {
+    for (const j of [4, 5, 3, 6, 2, 7, 1, 8, 0]) {
+      const im = new Image(); im.src = `${dir}swish-${j}.webp`;
+      try { await im.decode(); sheets[j] = im; if (drawn >= 0) { const f = drawn; drawn = -1; draw(f); } wake(); } catch {}
+    }
   }
 
   /* ---- Notes that drift round the vial in "20 scents". ---- */
@@ -269,10 +331,8 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
   const step = (v, i) => { let k = 1; while (k < KNOTS.length - 1 && v > KNOTS[k][i]) k++; const a = KNOTS[k - 1][i]; return [k, clamp((v - a) / (KNOTS[k][i] - a))]; };
   const timeline = s => { const [k, f] = step(s, 0); return mix(KNOTS[k - 1][1], KNOTS[k][1], k % 2 ? f : mix(f, ease(f), .75)); };
   const scrollFor = u => { const [k, f] = step(u, 1); return mix(KNOTS[k - 1][0], KNOTS[k][0], f); };
-  const closeUp = s => { const [k, f] = step(s, 0); return k % 2 ? f : 1 - ease(f); };   // a slow push-in during a hold
 
-  let pos = -1, near = 0;
-  let sway = 0, swing = 0;                                             // the vial keeps rocking a moment after it arrives
+  let pos = -1;
   let W = 0, H = 0, tall = false, now = -1, goal = 0, px = 0, py = 0, tx = 0, ty = 0, raf = 0;
   function measure() {
     W = stage.clientWidth; H = stage.clientHeight; tall = W <= 760 || W / H < .85;
@@ -290,8 +350,9 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
     draw(cap > 0 ? Math.round(mix(TURN, LAST, cap)) : Math.round(t * TURN) % TURN);
 
     const lean = Math.sin(t * Math.PI) * (k % 2 ? -10 : 10);           // leans into each move
-    const x = at(2) / 100 * W + px * 14 + sway * W * .0022, y = at(3) / 100 * H + py * 10, s = at(4) / 72.8 * (1 + near * .055);
-    vialbox.style.transform = `translate(${x}px,${y}px) scale(${s}) rotate(${at(5) + lean + sway + near * (k % 2 ? -2.5 : 2.5)}deg)`;
+    const x = at(2) / 100 * W + px * 14, y = at(3) / 100 * H + py * 10, s = at(4) / 72.8;
+    vialbox.style.transform = `translate(${x}px,${y}px) scale(${s}) rotate(${at(5) + lean}deg)`;
+    vialX = x; tilt = at(5) + lean;
 
     for (const { el, at: c, lines } of scenes) {
       const long = c === 4 ? .95 : 0, d = u < c ? c - u : Math.max(0, u - c - long);
@@ -302,7 +363,7 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
 
     const P = tall ? PHONE.tall : PHONE.wide, up = span(u, 3.55, 4), end = span(u, 5.2, 5.8);
     phonebox.style.opacity = up;
-    phonebox.style.transform = `translate(${mix(P[0], P[2], end) / 100 * W - px * 8}px,${(mix(P[1], P[3], end) + (1 - up) * 45) / 100 * H}px) scale(${mix(1, P[4], end)}) rotate(${mix(3, 6, end) - sway * .3}deg)`;
+    phonebox.style.transform = `translate(${mix(P[0], P[2], end) / 100 * W - px * 8}px,${(mix(P[1], P[3], end) + (1 - up) * 45) / 100 * H}px) scale(${mix(1, P[4], end)}) rotate(${mix(3, 6, end)}deg)`;
     const page = u < 4.32 ? 0 : u < 4.75 ? 1 : 2;
     shots.forEach((im, i) => { im.style.opacity = i ? span(u, [0, 4.25, 4.68][i], [0, 4.4, 4.83][i]) : 1; });
     steps.forEach((li, i) => li.classList.toggle('on', i === page));
@@ -337,19 +398,20 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
     const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
     const to = clamp(scrollY / H, 0, END); pos = pos < 0 ? to : pos + (to - pos) * (1 - Math.exp(-dt * 4));
     if (Math.abs(to - pos) < .0005) pos = to;
-    near = closeUp(pos); goal = timeline(to);
+    goal = timeline(to);
     const was = now;
     now = now < 0 ? goal : now + (goal - now) * (1 - Math.exp(-dt * 4.2));
     const speed = was < 0 ? 0 : clamp((now - was) / dt, -2.5, 2.5);
-    swing += (speed * 30 - sway * 11 - swing * 2.4) * dt; sway = clamp(sway + swing * dt, -7, 7);
-    if (now === goal && Math.abs(sway) + Math.abs(swing) < .03) sway = swing = 0;
     px += (tx - px) * .06; py += (ty - py) * .06;
     if (Math.abs(goal - now) < .0005) now = goal;
-    paint(now, dt);
-    const busy = now !== goal || pos !== to || sway || swing || puffs.length || (now > 2.9 && now < 3.4) || Math.abs(tx - px) + Math.abs(ty - py) > .004;
-    raf = busy ? requestAnimationFrame(tick) : 0;
+    if (!still) paint(now, dt);
+    swish(dt, speed);
+    const busy = now !== goal || pos !== to || puffs.length || (now > 2.9 && now < 3.4) || Math.abs(tx - px) + Math.abs(ty - py) > .004;
+    still = !busy;                                                     // at rest only the cologne keeps moving
+    raf = requestAnimationFrame(tick);
   }
-  function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  let still = false;
+  function wake() { still = false; if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
 
   addEventListener('scroll', wake, { passive: true });
   addEventListener('resize', measure);
@@ -358,6 +420,7 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
   stage.addEventListener('focusin', e => { const s = e.target.closest('.scene'); if (s && !s.classList.contains('on')) scrollTo(0, scrollFor(+s.dataset.at) * H); });
   measure();
   for (let i = 0; i < 6; i++) load();
+  setTimeout(pour, 300);
 })();
 </script>
 </body>
