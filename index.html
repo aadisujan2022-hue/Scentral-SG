@@ -215,61 +215,18 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
   canvas.width = small ? 320 : 480; canvas.height = small ? 1000 : 1500;
   canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', $('still').alt);
   const ctx = canvas.getContext('2d'), frames = [];
-  let drawn = '';
+  let drawn = -1;
   ctx.imageSmoothingQuality = 'high';
-
-  /* ---- The cologne: rendered splashes, laid over the strip of the vial where the liquid is. Two takes play at rest, at random
-     moments and speeds so no two look alike, and a third belongs to the turn. ---- */
-  const COUNT = { a: 96, turn: TURN, b: 96 }, wet = {}, SY = small ? 500 : 750, SH = small ? 151 : 226;
-  let take = null, at0 = 0, fps = 30, wait = 0, strip = null, old = null, blend = 1, turning = false;
-  /** Each take is one file: how many pictures, each one's size, then the pictures. */
-  async function soak(names) {
-    for (const name of names) try {
-      const r = await fetch(`vial/splash/${small ? 's' : 'l'}-${name}.bin`); if (!r.ok) continue;
-      const buf = await r.arrayBuffer(), [n, ...sizes] = new Uint32Array(buf, 0, COUNT[name] + 1), list = [];
-      let from = 4 * (n + 1);
-      for (const size of sizes) {
-        const im = new Image(); im.src = URL.createObjectURL(new Blob([new Uint8Array(buf, from, size)], { type: 'image/webp' }));
-        from += size; list.push(im);
-      }
-      await Promise.all(list.map(im => im.decode()));
-      wet[name] = list; wake();
-    } catch {}
-  }
-  /** Which splash picture belongs on the vial right now. f is the turn's frame, 0 when the vial faces us. */
-  function splash(f, dt) {
-    if (!wet.a) return;
-    const was = strip, turn = f > 0 && f < TURN;
-    if (turn) { take = null; strip = wet.turn ? wet.turn[f] : null; wait = .25; }
-    else if (take) {
-      at0 += dt * fps;
-      if (at0 >= take.length) { take = null; strip = wet.a[0]; wait = .3 + Math.random() * Math.random() * 3; }
-      else strip = take[at0 | 0];
-    } else {
-      strip = wet.a[0];
-      if ((wait -= dt) <= 0) { take = wet.b && Math.random() < .5 ? wet.b : wet.a; at0 = 0; fps = 25 + Math.random() * 11; }
-    }
-    if (turn !== turning) { turning = turn; old = was; blend = 0; }
-    if (blend < 1) blend = Math.min(1, blend + dt / .22); else old = null;
-  }
-
   function draw(f) {
     let best = -1;
     for (let d = 0; d <= LAST; d++) { if (frames[f - d]) { best = f - d; break; } if (frames[f + d]) { best = f + d; break; } }
-    const key = best + '|' + (strip ? strip.src : '') + '|' + blend;
-    if (best < 0 || key === drawn) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(frames[best], 0, 0, canvas.width, canvas.height); drawn = key;
-    if (!strip) return;
-    ctx.clearRect(0, SY, canvas.width, SH);
-    if (old && blend < 1) { ctx.drawImage(old, 0, SY, canvas.width, SH); ctx.globalAlpha = blend; }
-    ctx.drawImage(strip, 0, SY, canvas.width, SH); ctx.globalAlpha = 1;
+    if (best < 0 || best === drawn) return;
+    ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(frames[best], 0, 0, canvas.width, canvas.height); drawn = best;
   }
   const order = [], seen = new Set();
   for (const step of [39, 13, 6, 3, 1]) for (let i = 0; i <= LAST; i += step) if (!seen.has(i)) { seen.add(i); order.push(i); }
-  let next = 0, soaking = false;
+  let next = 0;
   function load() {
-    // The splash comes right after the first few pictures: it's one quick file, and the first thing people should see move.
-    if (next >= 10 && !soaking && !navigator.connection?.saveData) { soaking = true; soak(['a', 'turn', 'b']); }
     if (next >= order.length) return;
     const i = order[next++], im = new Image();
     im.src = dir + String(i).padStart(3, '0') + '.webp';
@@ -330,9 +287,7 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
     const a = rest[k], b = rest[k + 1], raw = b ? clamp((u - a[1]) / (b[0] - a[1])) : 0, t = ease(raw);
     const at = i => b ? mix(a[i], b[i], t) : a[i];
     const cap = span(u, 2.84, 3.12) * (1 - span(u, 3.26, 3.5));
-    const facing = Math.round(t * TURN) % TURN;
-    splash(cap > 0 ? 0 : facing, dt);
-    draw(cap > 0 ? Math.round(mix(TURN, LAST, cap)) : facing);
+    draw(cap > 0 ? Math.round(mix(TURN, LAST, cap)) : Math.round(t * TURN) % TURN);
 
     const lean = Math.sin(t * Math.PI) * (k % 2 ? -10 : 10);           // leans into each move
     const x = at(2) / 100 * W + px * 14 + sway * W * .0022, y = at(3) / 100 * H + py * 10, s = at(4) / 72.8 * (1 + near * .055);
@@ -391,7 +346,7 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
     px += (tx - px) * .06; py += (ty - py) * .06;
     if (Math.abs(goal - now) < .0005) now = goal;
     paint(now, dt);
-    const busy = !!wet.a || now !== goal || pos !== to || sway || swing || puffs.length || (now > 2.9 && now < 3.4) || Math.abs(tx - px) + Math.abs(ty - py) > .004;
+    const busy = now !== goal || pos !== to || sway || swing || puffs.length || (now > 2.9 && now < 3.4) || Math.abs(tx - px) + Math.abs(ty - py) > .004;
     raf = busy ? requestAnimationFrame(tick) : 0;
   }
   function wake() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
