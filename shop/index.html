@@ -2072,11 +2072,11 @@ footer {
 .ck input.code { font-size: 1.7rem; letter-spacing: 0.5em; max-width: 300px; font-variant-numeric: tabular-nums; }
 .ck .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
 .ck .err { color: #ffb4a2; font: 400 0.95rem 'Inter', sans-serif; min-height: 1.4em; margin: -8px 0 12px; }
-.ck .go { display: flex; width: 100%; min-height: 54px; align-items: center; justify-content: center; border: 0; cursor: pointer; background-image: linear-gradient(135deg, #f4d58d 0%, #d9a84e 55%, #c08f3e 100%); color: var(--bg); font: 600 1rem 'Inter', sans-serif; }
-.ck .go:hover { background-image: linear-gradient(135deg, #f8e2a8 0%, #e6b862 55%, #cf9c47 100%); }
+.ck .go, .noir .go { display: flex; width: 100%; min-height: 54px; align-items: center; justify-content: center; border: 0; cursor: pointer; background-image: linear-gradient(135deg, #f4d58d 0%, #d9a84e 55%, #c08f3e 100%); color: var(--bg); font: 600 1rem 'Inter', sans-serif; }
+.ck .go:hover, .noir .go:hover { background-image: linear-gradient(135deg, #f8e2a8 0%, #e6b862 55%, #cf9c47 100%); }
 .ck .go.apple { background: #fff; color: #000; }
 .ck button:focus-visible, .ckbar button:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
-.ck .link { background: none; border: 0; padding: 12px 0; min-height: 44px; color: var(--gold2); font: 400 0.95rem 'Inter', sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.ck .link, .noir .link { background: none; border: 0; padding: 12px 0; min-height: 44px; color: var(--gold2); font: 400 0.95rem 'Inter', sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .ck .row { display: flex; justify-content: space-between; gap: 18px; padding: 7px 0; color: var(--gray); font: 400 0.95rem/1.45 'Inter', sans-serif; border: 0; }
 .ck .row span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--cream); }
 .ck .row.save span { color: var(--gold2); }
@@ -2105,8 +2105,7 @@ footer {
 .levels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 0 0 40px; border-top: 1px solid var(--border); }
 .levels > div { padding: 24px 22px 8px 0; }
 .levels > div + div { padding-left: 22px; border-left: 1px solid var(--border); }
-.levels img { height: 58px; display: block; margin: 0 0 14px; }
-.levels .you { color: var(--bg); background: var(--gold); font: 500 0.8rem 'Inter', sans-serif; padding: 3px 8px; margin-left: 8px; vertical-align: middle; white-space: nowrap; }
+.card { display: block; width: 100%; height: auto; } .levels .card { max-width: 226px; margin: 0 0 14px; } .levels .when b { color: var(--gold2); font-weight: 500; }
 .levels p { font-size: 0.95rem; margin: 0 0 10px; }
 
 @media (max-width: 880px) {
@@ -2156,14 +2155,44 @@ nav [data-logo] { view-transition-name: logo; }
 .tiers { border: 1px solid var(--border); border-top: 0; background: var(--bg); padding: 30px 32px 10px; }
 .tiers > h3 { font: 400 1.5rem/1.25 'Playfair Display', serif; color: var(--cream); margin: 0 0 18px; }
 .tiers .levels { grid-template-columns: repeat(4, 1fr); margin: 0 0 14px; }
-.tiers .levels h3 { font: 400 1.15rem/1.35 'Playfair Display', serif; color: var(--cream); margin: 0 0 6px; } .tiers .levels .you { display: inline-block; }
+.tiers .levels h3 { font: 400 1.15rem/1.35 'Playfair Display', serif; color: var(--cream); margin: 0 0 6px; }
 .tiers .levels p { color: var(--gray); margin: 0 0 6px; } .levels .mine h3 { color: var(--gold2); }
 .tiers-join { margin: 0 0 16px; } .tiers-join a { display: inline-block; padding: 10px 0; color: var(--gold2); text-underline-offset: 4px; }
 .climb { margin: 0 0 26px; } .climb-top { display: flex; justify-content: space-between; gap: 12px; font: 500 .95rem/1.4 'Inter', sans-serif; color: var(--cream); } .climb-top span { color: var(--gray); }
 .climb-bar { display: block; height: 8px; margin: 10px 0 12px; background: rgba(220,197,156,.18); } .climb-bar b { display: block; height: 100%; min-width: 4px; background: linear-gradient(90deg, #c08f3e, #f4d58d); }
 .climb p { margin: 0; color: var(--gray); font-size: 1rem; } .climb p b { color: var(--cream); font-weight: 500; }
 @media (max-width: 980px) { .tiers .levels { grid-template-columns: 1fr 1fr; } .tiers .levels > div:nth-child(3) { border-left: 0; padding-left: 0; } }
-@media (max-width: 700px) { .tiers { padding: 26px 20px 6px; } .tiers .levels { grid-template-columns: 1fr; } .tiers .levels > div { display: grid; grid-template-columns: 56px 1fr; column-gap: 16px; align-content: start; } .tiers .levels img { grid-row: 1 / span 3; height: 44px; margin: 4px 0 0; } .tiers .levels p { margin: 0 0 2px; } }
+@media (max-width: 700px) { .tiers { padding: 26px 20px 6px; } .tiers .levels { grid-template-columns: 1fr; } .tiers .levels > div, .ck .levels > div { display: grid; grid-template-columns: 116px 1fr; column-gap: 16px; align-content: center; } .levels .card { grid-row: 1 / span 4; margin: 0; align-self: center; } .tiers .levels p, .ck .levels p { margin: 0 0 3px; } .ck .levels h3 { margin: 0 0 4px; } }
+
+.tiers-lead { margin: -8px 0 20px; color: var(--gray); }
+/* The member's own card beside their progress. */
+.held { display: grid; grid-template-columns: 300px 1fr; gap: 28px; align-items: center; margin: 0 0 34px; } .held .climb { margin: 0; } .ck .held .new { margin: 0 0 14px; font: 400 1.3rem/1.35 'Playfair Display', serif; color: var(--cream); } .ck .held .new b { color: var(--gold2); font-weight: 400; }
+@media (max-width: 700px) { .held { grid-template-columns: 1fr; gap: 4px; } .held .card { max-width: 290px; margin: 0 auto 14px; } }
+/* Choosing the Noir scent. */
+.gift { border: 1px solid rgba(220,197,156,.4); background: #0a0a0d; padding: 26px 24px; margin: 0 0 40px; scroll-margin-top: 90px; }
+.gift-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; margin: 0 0 18px; }
+.gift-grid button { display: flex; flex-direction: column; gap: 9px; padding: 10px; background: transparent; border: 1px solid rgba(220,197,156,.18); color: var(--cream); font: 400 .9rem/1.35 'Inter', sans-serif; text-align: left; cursor: pointer; transition: border-color .2s, background .2s; }
+.gift-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; } .gift-grid button:hover { border-color: rgba(220,197,156,.55); } .gift-grid button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.gift-grid [aria-pressed="true"] { border-color: var(--gold2); background: rgba(220,197,156,.1); box-shadow: inset 0 0 0 1px var(--gold2); }
+.ck .gift-err { color: #ffb4a8; margin: 0 0 12px; } .gift-err:empty { display: none; }
+/* Only your own card is in colour; the other levels wait in grey. */
+.levels .card { transition: filter .5s, opacity .5s; } .levels.yours > :not(.mine) .card { filter: grayscale(1) brightness(.62) contrast(.9); opacity: .5; } .levels.yours > :not(.mine) h3 { color: #a9a499; }
+/* Reaching a new level. The film's dark edges melt into the page: only what is brighter shows. */
+.noir { position: fixed; inset: 0; z-index: 1200; background: #07070a; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; overflow: hidden auto; animation: noirIn .7s ease both; } .noir.gone { opacity: 0; transition: opacity .5s; pointer-events: none; }
+.noir { --w: min(118vw, 66vh, 640px); } .at-prestige { --w: min(122vw, 70vh, 720px); } .at-noir { --w: min(130vw, 68vh, 860px); }
+.noir-in { position: relative; width: 100%; padding: 0 0 28px; text-align: center; overflow-x: clip; } .noir-card { display: block; width: min(560px, 100%); height: auto; margin: 0 auto 8px; }
+video.noir-card { position: relative; width: var(--w); height: var(--w); margin: 0 0 calc(var(--w) * -.15) 50%; transform: translateX(-50%); mix-blend-mode: lighten; -webkit-mask: radial-gradient(closest-side, #000 72%, transparent 99%); mask: radial-gradient(closest-side, #000 72%, transparent 99%); }
+.at-noir video.noir-card { margin-bottom: calc(var(--w) * -.19); }
+/* A halo gathers around the card as the words arrive, never on it: cool for Reserve, warm for Prestige, full gold for Noir. */
+.noir-in::before { content: ''; position: absolute; left: 50%; top: calc(var(--w) / 2); width: calc(var(--w) * 1.9); height: calc(var(--w) * 1.35); transform: translate(-50%, -50%) scale(.8); opacity: 0; transition: opacity 2.4s ease, transform 3s cubic-bezier(.2,.8,.2,1); pointer-events: none; background: radial-gradient(closest-side, transparent 36%, var(--halo) 52%, transparent 96%); }
+.said .noir-in::before { opacity: 1; transform: translate(-50%, -50%); } .at-reserve { --halo: rgba(40,86,170,.14); } .at-prestige { --halo: rgba(214,158,84,.15); } .at-noir { --halo: rgba(224,164,76,.24); }
+.noir .noir-words .go { max-width: 360px; margin-inline: auto; } .noir .noir-words .link { display: block; margin: 14px auto 0; }
+.noir-words { position: relative; padding: 0 24px; opacity: 0; transform: translateY(14px); transition: opacity 1s ease, transform 1.1s cubic-bezier(.2,.8,.2,1); } .noir.said .noir-words { opacity: 1; transform: none; }
+.noir h2 { text-wrap: balance; font: 400 clamp(2.1rem, 7vw, 3rem)/1.15 'Playfair Display', serif; color: var(--cream); margin: 0 0 12px; } .noir p { font: 400 1.05rem/1.6 'Inter', sans-serif; color: #c9c3b6; margin: 0 auto 26px; max-width: 42ch; }
+.at-noir h2 { font-size: clamp(2.4rem, 9.4vw, 4.2rem); background: linear-gradient(100deg, #f3e3c2 20%, #fffaf0 40%, #e0a955 52%, #f3e3c2 70%) 100% 0 / 280% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; } .at-noir.said h2 { animation: gleam 3.4s .5s cubic-bezier(.3,.1,.2,1) both; }
+@keyframes gleam { from { background-position: 100% 0; } to { background-position: 0 0; } } @keyframes noirIn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .noir, .noir-words, .noir-in::before, .at-noir.said h2, .levels .card { animation: none; transition: none; } }
+.noir h2:focus, .gift h3:focus { outline: none; } .noir button:focus-visible { outline: 2px solid var(--cream); outline-offset: 4px; }
 .x-find { display: flex; gap: 10px; max-width: 620px; margin: 0 auto 18px; }
 .x-find input, .x-find select { min-height: 46px; background: var(--bg); border: 1px solid var(--border); border-radius: 0; color: var(--cream); font: inherit; font-size: 16px; padding: 0 14px; }
 .x-find select { appearance: none; -webkit-appearance: none; padding-right: 40px; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23dcc59c' stroke-width='1.5'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center; }
@@ -2226,6 +2255,7 @@ nav [data-logo] { view-transition-name: logo; }
 }
 /* The name sits level with the bottom of the logo. */
 nav .logo-mark, .footer-logo { align-items: flex-end; } nav .logo-word { line-height: 1; margin-bottom: -1.5px; }
+nav .logo-word { display: none; } /* just the logo at the top */
 </style>
 </head>
 <body>
@@ -3843,8 +3873,7 @@ const Vial = (() => {
 (() => {
   const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8791' : 'https://scentral-pay.korvanlabs.workers.dev';
   const KEY = 'pk_live_51UqSPEGswAxYfwO40XpU9Txvsm6mYpMi4sSh7EVg2ZnD96g1HILMdcv6Z1UBTBmCsfSq7yH9xq94ERDND8opjDOs00fUIooM6F';                          // publishable, safe to show
-  const NOTE = { 'First Spray': 'lemon', 'Top Note': 'bergamot', 'Heart Note': 'lavender', 'Base Note': 'oud' };
-  const PERK = { 'Heart Note': ', and first look at new scents', 'Base Note': ', and a free 2ml vial when you get here' };
+  const PERK = { 'Prestige': 'First look at new scents', 'Noir': 'A 2ml scent of your choice, on us' };
   const box = (s, k) => ({ get: () => { try { return s.getItem(k); } catch { return null; } }, set: (v) => { try { v ? s.setItem(k, v) : s.removeItem(k); } catch {} } });
   const token = box(localStorage, 'scentral_token'), pending = box(localStorage, 'scentral_pending'), saved = box(localStorage, 'scentral_delivery');
   const S = { step: '', email: '', name: '', phone: '', addr: '', notes: '', use: true, err: '', me: null, paid: null, then: 'delivery', ...JSON.parse(saved.get() || '{}') };
@@ -3854,11 +3883,39 @@ const Vial = (() => {
   const logo = $('[data-logo]').src, BUY = ['email', 'code', 'delivery', 'payment'];
 
   /** The levels, for people who aren't signed in yet. Same as server/rewards.ts (checked by server/levels.test.mjs). */
-  const LEVELS = [{ name: 'First Spray', from: 0, rate: 1 }, { name: 'Top Note', from: 5000, rate: 1.1 }, { name: 'Heart Note', from: 15000, rate: 1.25 }, { name: 'Base Note', from: 40000, rate: 1.5 }];
-  const levelCards = (levels, L) => `<div class="levels">${levels.map((l, i) => `<div${i === L ? ' class="mine"' : ''}>${typeof NOTE_IMG === 'object' && NOTE_IMG[NOTE[l.name]] ? `<img src="${NOTE_IMG[NOTE[l.name]]}" alt="">` : ''}<h3>${l.name}${i === L ? '<span class="you">You’re here</span>' : ''}</h3><p>${l.from ? `From S$${l.from / 100} spent` : 'When you join, free'}</p><p>${l.rate} point${l.rate === 1 ? '' : 's'} for every S$1${PERK[l.name] || ''}</p></div>`).join('')}</div>`;
+  const LEVELS = [{ name: 'Classic', from: 0, rate: 1 }, { name: 'Reserve', from: 5000, rate: 1.1 }, { name: 'Prestige', from: 15000, rate: 1.25 }, { name: 'Noir', from: 40000, rate: 1.5 }];
+  const face = (n, cls = '') => `<img class="card ${cls}" src="../cards/${n.toLowerCase()}.webp" width="700" height="490" alt="${n} membership card" decoding="async">`;
+  const levelCards = (levels, L) => `<div class="levels${L >= 0 ? ' yours' : ''}">${levels.map((l, i) => `<div${i === L ? ' class="mine" aria-current="true"' : ''}>${face(l.name)}<h3>${l.name}</h3><p class="when">${l.from ? `S$${l.from / 100} spent in total` : 'When you join, free'}</p><p>${l.rate} point${l.rate === 1 ? '' : 's'} for every S$1</p>${PERK[l.name] ? `<p>${PERK[l.name]}</p>` : ''}</div>`).join('')}</div>`;
   /** How far the next level is. */
   const climb = (me) => { const sp = me.spentCents, L = me.levels.findIndex((l) => l.name === me.level), now = me.levels[L], next = me.levels[L + 1], part = next ? Math.round((sp - now.from) / (next.from - now.from) * 100) : 100;
-    return `<div class="climb"><div class="climb-top"><b>${now.name}</b><span>${next ? next.name : 'Top level'}</span></div><span class="climb-bar" role="img" aria-label="${next ? `${part}% of the way to ${next.name}` : 'Top level reached'}"><b style="width:${part}%"></b></span><p>${next ? `Spend <b>${cash(next.from - sp)}</b> more on scents to reach ${next.name}.` : 'You’re at the top level.'}</p></div>`; };
+    return `<div class="climb"><div class="climb-top"><b>${now.name}</b><span>${next ? next.name : 'The inner circle'}</span></div><span class="climb-bar" role="img" aria-label="${next ? `${part}% of the way to ${next.name}` : 'You’re in the inner circle'}"><b style="width:${part}%"></b></span><p>${next ? `Spend <b>${cash(next.from - sp)}</b> more on scents to reach ${next.name}.` : 'You’re one of us. Every S$1 on scents earns 1.5 points.'}</p></div>`; };
+
+  /** Noir members choose one free 2ml scent. The server allows it once. */
+  let pick = '';
+  const gift = () => { const g = S.me && S.me.gift; if (!g) return ''; if (g.scent) return `<div class="gift" id="gift"><h3 tabindex="-1">Your Noir scent</h3><p style="margin:0">You chose <b>${esc(g.scent)}</b>, 2ml. We’ll pack it with your order.</p></div>`;
+    return `<div class="gift" id="gift"><h3 tabindex="-1">Choose your Noir scent</h3><p>Pick any 2ml scent. It’s yours, on us. You can choose once.</p><div class="gift-grid" role="group" aria-label="Scents">${CATALOG.filter((c) => !c.soldOut && c.sizes['2']).map((c) => `<button type="button" data-pick="${esc(c.id)}" aria-pressed="${pick === c.id}"><img src="../mail/${esc(c.id)}.jpg" alt="" loading="lazy"><span>${esc(cleanName(c.name))}</span></button>`).join('')}</div><p class="gift-err" role="alert"></p><button class="go" type="button" data-do="gift" ${pick ? '' : 'disabled'}>${pick ? `Choose ${esc(cleanName(CATALOG.find((c) => c.id === pick).name))}` : 'Choose a scent'}</button></div>`; };
+
+  /** Plays once when someone reaches a new level, by itself. Each film is longer and grander than the one before; Noir ends with choosing their scent. */
+  const met = box(localStorage, 'scentral_met');
+  const WELCOME = {                                                       // words, the button, and when in the film the words come in
+    Reserve: ['Welcome to Reserve', 'The blue card is yours. From now on, every S$1 on scents earns 1.1 points.', 'See my membership', 1.6],
+    Prestige: ['You’ve made Prestige', 'The gold card is yours. You’ll get a first look at new scents, and every S$1 on scents earns 1.25 points.', 'See my membership', 2.3],
+    Noir: ['You’re one of us now', 'This is Noir, the inner circle of Scentral SG. There’s no level above it. To welcome you in, choose any 2ml scent. It’s on us.', 'Choose your scent', 4.1],
+  };
+  function reveal() {
+    const me = S.me, w = me && WELCOME[me.level]; if (!w || $('.noir') || (me.level === 'Noir' && me.gift !== 'choose')) return;
+    const rank = (n) => me.levels.findIndex((l) => l.name === n), [who, seen] = (met.get() || '').split('|'); if (who === me.email && rank(seen) >= rank(me.level)) return;
+    const [title, line, act, at] = w, low = me.level.toLowerCase(), noir = low === 'noir', still = matchMedia('(prefers-reduced-motion: reduce)').matches, d = document.createElement('div');
+    d.className = `noir at-${low}`; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', title);
+    d.innerHTML = `<div class="noir-in">${still ? face(me.level, 'noir-card') : `<video class="noir-card" src="../cards/${low}.mp4" poster="../cards/${low}-start.jpg" width="1080" height="1080" muted playsinline preload="auto" aria-label="Your ${me.level} card"></video>`}<div class="noir-words"><h2 tabindex="-1">${title}</h2><p>${line}</p><button class="go" type="button">${act}</button><button class="link" type="button">Later</button></div></div>`;
+    document.body.append(d); met.set(`${me.email}|${me.level}`); const was = document.activeElement, words = d.querySelector('.noir-words'), v = d.querySelector('video'), [yes, later] = d.querySelectorAll('button');
+    let shown = false; const say = () => { if (shown) return; shown = true; d.classList.add('said'); words.inert = false; words.querySelector('h2').focus({ preventScroll: true }); }; words.inert = true;
+    const swap = () => { if (v && v.isConnected) v.outerHTML = face(me.level, 'noir-card'); say(); };          // no video: show the card itself
+    if (v) { v.addEventListener('timeupdate', () => { if (v.currentTime > at) say(); }); v.addEventListener('error', swap); v.play().catch(swap); setTimeout(() => { if (v.currentTime < .1) swap(); else say(); }, 5000 + at * 1000); } else say();
+    const end = (go) => { d.classList.add('gone'); setTimeout(() => d.remove(), still ? 0 : 500); if (go) { const to = noir ? '#gift' : '.held'; if (S.step !== 'rewards' && !(noir && ck.querySelector(to))) show('rewards'); const e = ck.querySelector(to); e?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: noir ? 'start' : 'center' }); (noir ? e?.querySelector('h3') : ck.querySelector('h2'))?.focus({ preventScroll: true }); } else was?.focus?.({ preventScroll: true }); };
+    yes.onclick = () => end(true); later.onclick = () => end(false);
+    d.addEventListener('keydown', (e) => { if (e.key === 'Escape') return shown ? end(false) : say(); if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === yes ? later : yes).focus(); } });
+  }
 
   /** The menu says who's signed in, on every page load. */
   const paint = () => { for (const a of document.querySelectorAll('[data-acct]')) a.textContent = S.me ? `Rewards: ${S.me.points}` : token.get() ? 'My rewards' : 'Sign in';
@@ -3866,7 +3923,7 @@ const Vial = (() => {
     e.querySelector('h3').textContent = m ? `You have ${m.points} ${m.points === 1 ? 'point' : 'points'}` : 'Every order earns points';
     e.querySelector('p').textContent = !m ? '100 points is S$5 off, and you earn faster the more you order.' : m.points >= R.points ? `${cash(R.cents)} off is ready. We’ll take it off your next order for you.` : `${R.points - m.points} more and we’ll take ${cash(R.cents)} off for you.`;
     const v = e.querySelector('.pbar'); v.hidden = !m; if (m && v.dataset.to !== String(f)) { v.outerHTML = Vial.bar(f, 0); Vial.mount(e); }
-    const box = $('#tiers'); if (box) box.innerHTML = `<h3>${m ? 'Your membership' : 'The more you order, the faster you earn'}</h3>${m ? climb(m) : ''}${levelCards(m ? m.levels : LEVELS, m ? m.levels.findIndex((l) => l.name === m.level) : -1)}${m ? '' : '<p class="tiers-join"><a href="#" data-rewards>Sign in to see your level</a></p>'}`; };
+    const box = $('#tiers'); if (box) box.innerHTML = `<h3>${m ? 'Your membership' : 'Membership'}</h3>${m ? '' : '<p class="tiers-lead">Four levels. Your card changes as you spend, and you keep every level you reach.</p>'}${m ? climb(m) : ''}${levelCards(m ? m.levels : LEVELS, m ? m.levels.findIndex((l) => l.name === m.level) : -1)}${m ? '' : '<p class="tiers-join"><a href="#" data-rewards>Sign in to see your card</a></p>'}`; };
   async function call(path, body) {
     let r; try {
       r = await fetch(API + path, { method: body ? 'POST' : 'GET', headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(token.get() ? { Authorization: `Bearer ${token.get()}` } : {}) }, body: body && JSON.stringify(body) });
@@ -3895,6 +3952,8 @@ const Vial = (() => {
     const L = me && me.levels.find((l) => l.name === me.level);
     return { lines: cart.map((l) => ({ name: l.name, size: l.size, qty: l.qty, cents: Math.round(l.unit * l.qty * 100) })), off, canUse, delivery: del, total: before - off + del, earn: L ? Math.floor((before - off) * Math.round(L.rate * 100) / 10000) : 0 };
   }
+  /** Did this order lift them to the level they're at now? */
+  const reached = () => { const l = S.me.levels.find((x) => x.name === S.me.level); return l.from > 0 && S.me.spentCents - (S.paid.total - S.paid.delivery) < l.from; };
   const rows = (t) => t.lines.map((l) => `<div class="row"><span>${esc(l.name)}, ${esc(l.size)}ml × ${l.qty}</span><span>${cash(l.cents)}</span></div>`).join('')
     + (t.off ? `<div class="row save"><span>Points used</span><span>−${cash(t.off)}</span></div>` : '')
     + `<div class="row"><span>Delivery</span><span>${t.delivery ? cash(t.delivery) : 'Free'}</span></div><div class="row sum"><span>Total</span><span>${cash(t.total)}</span></div>`;
@@ -3923,13 +3982,13 @@ const Vial = (() => {
     checking: () => `<h2>Checking your <em>payment</em></h2><p>${esc(S.err) || 'This takes a few seconds. Please keep this page open.'}</p>${S.err ? '<button class="go" data-do="check">Check again</button><p></p><button class="link" data-do="again">I didn’t pay. Take me back to payment</button>' : ''}`,
     done: () => { const t = S.paid, R = S.me.reward, left = S.me.points; return `<h2>Paid. <em>Thank you.</em></h2><p>Order <b>${esc(t.no)}</b>. Your confirmation is on its way to <b>${esc(S.me.email)}</b>, and we’ll message you when your order is on the way.</p>
       <div class="rw">${Vial.html()}<div><div class="big"><span data-count="${t.earn}">+${t.earn}</span><small>points</small></div>${poured(left, t.earn, R)}<p style="margin:14px 0 0">You now have <b>${left} points</b>. ${left >= R.points ? `You can use ${R.points} for ${cash(R.cents)} off your next order.` : `${R.points - left} more gets you ${cash(R.cents)} off.`}</p></div></div>
-      <h3>Your membership</h3>${climb(S.me)}
+      <h3>Your membership</h3><div class="held">${face(S.me.level)}<div>${reached() ? `<p class="new">You’ve reached <b>${S.me.level}</b>.</p>` : ''}${climb(S.me)}</div></div>${gift()}
       <div class="ck-bag">${rows(t)}</div><p></p><button class="go" data-go="rewards">See my rewards</button><p style="margin:26px 0 0">Follow us for new scents and videos</p>${document.querySelector('#follow .follow-row')?.outerHTML || ''}`; },
     rewards: () => { const { points: p, levels, reward: R } = S.me, L = levels.findIndex((l) => l.name === S.me.level);
-      return `<h2>Your <em>rewards</em></h2><p>Every order earns points. Every ${R.points} points is ${cash(R.cents)} off.</p>
+      return `<h2>Your <em>membership</em></h2><div class="held">${face(S.me.level)}<div>${climb(S.me)}</div></div>${gift()}
+      <h3>Your points</h3><p>Every order earns points. Every ${R.points} points is ${cash(R.cents)} off.</p>
       <div class="rw">${Vial.html()}<div><div class="big"><span data-count="${p}">${p}</span><small>points</small></div>${Vial.bar((p % R.points) / R.points, 0)}<p style="margin:14px 0 0">${p >= R.points ? `<b>${cash(R.cents)} off is ready. We’ll take it off your next order for you.</b> ` : ''}${R.points - (p % R.points)} more points gets you ${p >= R.points ? 'another ' : ''}${cash(R.cents)} off.</p></div></div>
-      <h3>Your scent gets deeper as you go</h3>${climb(S.me)}
-      ${levelCards(levels, L)}
+      <h3>All levels</h3>${levelCards(levels, L)}
       <h3>How it works</h3><p>You earn points on scents, not on delivery. When you have enough, we take ${cash(R.cents)} off at checkout for you, once per order. You can save them for later if you like. Using points never costs you free delivery. Points last 12 months after your latest order.</p><button class="link" data-do="signout">Sign out</button>`; },
   };
 
@@ -3942,7 +4001,7 @@ const Vial = (() => {
       + (buy ? `<div class="ck-grid"><main>${VIEW[step]()}</main>${bag()}</div>` : `<main class="ck-one">${VIEW[step]()}</main>`);
     ck.classList.toggle('enter', fresh); ck.style.setProperty('--dir', dir); Vial.mount(ck); if (fresh) count();
     ck.classList.add('show'); document.body.classList.add('lock'); closeCart(); ck.scrollTop = 0;
-    if (step === 'payment') prepare();
+    if (step === 'payment') prepare(); if (step === 'done' || step === 'rewards') reveal();
   }
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   function count() { if (calm.matches) return; for (const el of ck.querySelectorAll('[data-count]')) { const n = +el.dataset.count, end = el.textContent, plus = end.startsWith('+') ? '+' : '', t0 = performance.now() + 700; el.setAttribute('aria-label', end);
@@ -4020,6 +4079,8 @@ const Vial = (() => {
     } catch (x) { fail(x); busy(false); } });
   ck.addEventListener('click', async (e) => { const b = e.target.closest('button'); if (!b) return; const { go, do: act } = b.dataset;
     if (go) { if (S.step === 'payment') turn++; return show(go); }
+    if (b.dataset.pick) { pick = b.dataset.pick; const c = CATALOG.find((x) => x.id === pick), g = b.closest('.gift'); for (const x of g.querySelectorAll('[data-pick]')) x.setAttribute('aria-pressed', x === b); const o = g.querySelector('.go'); o.disabled = false; o.textContent = `Choose ${cleanName(c.name)}`; return; }
+    if (act === 'gift') { const g = b.closest('.gift'); b.disabled = true; try { await call('/shop/gift', { scent: pick }); g.outerHTML = gift(); ck.querySelector('#gift').scrollIntoView({ block: 'center' }); ck.querySelector('#gift h3').focus({ preventScroll: true }); } catch (x) { g.querySelector('.gift-err').textContent = x.message; b.disabled = false; } return; }
     if (act === 'close') { turn++; return hide(); }
     if (act === 'pay') return pay();
     if (act === 'check') return check();
@@ -4034,6 +4095,7 @@ const Vial = (() => {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(true); });
   if (/[?&]payment_intent/.test(location.search)) history.replaceState(null, '', location.pathname);   // don't leave Stripe's codes in the address
   tidy(); check(true);
+  if (location.hash === '#rewards') enter('rewards');            // from the link in the order email
   paint(); if (token.get()) call('/shop/me').catch(() => {});   // signed in before: signed in now
 })();
 </script>
