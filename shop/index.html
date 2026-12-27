@@ -2193,6 +2193,13 @@ video.noir-card { position: relative; width: var(--w); height: var(--w); margin:
 @keyframes gleam { from { background-position: 100% 0; } to { background-position: 0 0; } } @keyframes noirIn { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .noir, .noir-words, .noir-in::before, .at-noir.said h2, .levels .card { animation: none; transition: none; } }
 .noir h2:focus, .gift h3:focus { outline: none; } .noir button:focus-visible { outline: 2px solid var(--cream); outline-offset: 4px; }
+
+/* The free decant: when to get it, and where to. */
+.gift-how { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 18px; } @media (max-width: 560px) { .gift-how { grid-template-columns: 1fr; } }
+.gift-how button { text-align: left; padding: 14px 16px; background: transparent; border: 1px solid rgba(220,197,156,.18); color: var(--cream); font: 400 1rem/1.45 'Inter', sans-serif; cursor: pointer; }
+.gift-how b { display: block; font-weight: 500; } .gift-how span { color: var(--gray); font-size: .92rem; } .gift-how button:hover { border-color: rgba(220,197,156,.55); } .gift-how button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.gift-to fieldset { border: 0; padding: 0; margin: 0; min-width: 0; } .gift-to[hidden] { display: none; } .gift.had p { margin: 0; } .gift.had { padding: 20px 24px; margin-bottom: 16px; } #gift { scroll-margin-top: 90px; } #gift > :last-child { margin-bottom: 40px; }
+.gift-how [aria-pressed="true"] { border-color: var(--gold2); background: rgba(220,197,156,.1); box-shadow: inset 0 0 0 1px var(--gold2); }
 .x-find { display: flex; gap: 10px; max-width: 620px; margin: 0 auto 18px; }
 .x-find input, .x-find select { min-height: 46px; background: var(--bg); border: 1px solid var(--border); border-radius: 0; color: var(--cream); font: inherit; font-size: 16px; padding: 0 14px; }
 .x-find select { appearance: none; -webkit-appearance: none; padding-right: 40px; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23dcc59c' stroke-width='1.5'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center; }
@@ -2256,6 +2263,8 @@ video.noir-card { position: relative; width: var(--w); height: var(--w); margin:
 /* The name sits level with the bottom of the logo. */
 nav .logo-mark, .footer-logo { align-items: flex-end; } nav .logo-word { line-height: 1; margin-bottom: -1.5px; }
 nav .logo-word { display: none; } /* just the logo at the top */
+/* On a computer the bottle photo fills its whole side, with no empty strip under it. */
+@media (min-width: 981px) { .shop-panel > .stage { align-self: stretch; aspect-ratio: auto; } }
 </style>
 </head>
 <body>
@@ -2317,7 +2326,6 @@ nav .logo-word { display: none; } /* just the logo at the top */
     <li><a href="#buy" data-mobile-link>Shop</a></li>
     <li><a href="#" data-mobile-link id="openQuizMobile">Find My Scent</a></li>
     <li><a href="#" data-mobile-link data-rewards data-acct>Sign in</a></li>
-    <li><a href="#request" data-mobile-link>Request a Scent</a></li>
   </ul>
   <div class="mobile-menu-foot">
     <div role="group" class="social" aria-label="Social media"><a href="https://www.instagram.com/scentral_sg/" target="_blank" rel="noopener" aria-label="Scentral SG on Instagram"><svg aria-hidden="true"><use href="#so-instagram"/></svg></a><a href="https://www.tiktok.com/@scentral_sg" target="_blank" rel="noopener" aria-label="Scentral SG on TikTok"><svg aria-hidden="true"><use href="#so-tiktok"/></svg></a><a href="https://www.youtube.com/@scentral_SG" target="_blank" rel="noopener" aria-label="Scentral SG on YouTube"><svg aria-hidden="true"><use href="#so-youtube"/></svg></a></div>
@@ -2545,7 +2553,7 @@ nav .logo-word { display: none; } /* just the logo at the top */
         </div>
       </div>
     </div>
-    <div class="earn-strip"><span class="vial" aria-hidden="true"><canvas width="269" height="1125"></canvas></span><div><h3>Every order earns points</h3><p>100 points is S$5 off, and you earn faster the more you order.</p><span class="pbar" hidden><b></b></span></div><a href="#" class="btn-ghost" data-rewards>My rewards</a></div><div class="tiers" id="tiers"></div>
+    
   </div>
 </div>
 
@@ -2682,37 +2690,6 @@ nav .logo-word { display: none; } /* just the logo at the top */
     </div>
     <div class="reviews-grid" id="reviewsGrid"></div>
     <p class="reviews-cta">Ordered from us? <a href="#" id="leaveReview">Send us your review on WhatsApp</a></p>
-  </div>
-</div>
-
-<!-- REQUEST A SCENT -->
-<div class="request-bg" id="request">
-  <div class="wrap section-pad">
-    <div class="section-head">
-      <span class="label">Don't See It?</span>
-      <h2 class="title">Request a <em>Scent</em></h2>
-      <p class="subtitle">Got a fragrance you love that's not on our list? Tell us — we add new bottles to the rotation every month, and we'll let you know as soon as it's available.</p>
-    </div>
-
-    <form class="request-form" id="requestForm">
-      <div class="field">
-        <label class="field-label">Your Name</label>
-        <input type="text" id="reqName" required placeholder="Full name">
-      </div>
-      <div class="field">
-        <label class="field-label">Fragrance You Want</label>
-        <input type="text" id="reqFrag" required placeholder="e.g. Bleu de Chanel, Creed Aventus, Baccarat Rouge 540…">
-      </div>
-      <div class="field">
-        <label class="field-label">Phone (Singapore, optional)</label>
-        <input type="tel" id="reqPhone" placeholder="So we can let you know when it's in">
-      </div>
-      <div class="field">
-        <label class="field-label">Notes (optional)</label>
-        <textarea id="reqNotes" placeholder="Brand, size preference, why you love it, anything else…" rows="3"></textarea>
-      </div>
-      <button type="submit" class="btn-primary btn-block">Send Request via WhatsApp</button>
-    </form>
   </div>
 </div>
 
@@ -3048,6 +3025,7 @@ document.getElementById('addToCart').addEventListener('click', () => {
 // bundle discount reaches S$75.
 function deliveryFee(cart, totalAfterDiscount) {
   if (!cart.length) return { amt: 0, label: '', free: false };
+  if (window.scFree && scFree().length) return { amt: 0, label: 'Delivery, with your free decant', free: true };
   if (totalAfterDiscount >= 75) {
     return { amt: 0, label: 'Delivery — Free (over S$75)', free: true };
   }
@@ -3198,8 +3176,12 @@ function renderCart() {
     banner.className = 'delivery-banner';
     document.getElementById('cartFoot').prepend(banner);
   }
+  const freebies = window.scFree ? scFree() : [];
   if (hasDelivery) {
-    if (afterDiscount >= 75) {
+    if (freebies.length) {
+      banner.innerHTML = freebies.map((g) => `<span class="ok">✓ ${g.name}, ${g.ml}ml</span>, free with this order.`).join('<br>') + '<br>Delivery is free too.';
+      banner.classList.add('on');
+    } else if (afterDiscount >= 75) {
       banner.innerHTML = `<span class="ok">✓ Free delivery unlocked</span> — anywhere in Singapore.` + progBar(1);
       banner.classList.add('on');
     } else {
@@ -3575,25 +3557,6 @@ if (openQuizMobileLink) openQuizMobileLink.addEventListener('click', (e) => { e.
 // Keep ALL cart-count badges in sync (desktop nav, mobile nav, bottom bar)
 const _origRenderCart = null; // marker — actual sync is in renderCart() below
 
-/* ───────── COLOGNE REQUEST FORM ───────── */
-document.getElementById('requestForm').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const name = document.getElementById('reqName').value.trim();
-  const frag = document.getElementById('reqFrag').value.trim();
-  const phone = document.getElementById('reqPhone').value.trim();
-  const notes = document.getElementById('reqNotes').value.trim();
-
-  let msg = '*Scentral SG — Fragrance Request*\n\n';
-  msg += `*Name:* ${name}\n`;
-  if (phone) msg += `*Phone:* ${phone}\n`;
-  msg += `*Fragrance:* ${frag}\n`;
-  if (notes) msg += `\n*Notes:* ${notes}\n`;
-  msg += '\n_Would love to know when this is available. Thanks!_';
-
-  const url = 'https://wa.me/6587636011?text=' + encodeURIComponent(msg);
-  window.open(url, '_blank');
-});
-
 /* ───────── SCROLL-TRIGGERED QUIZ POPUP ─────────
    Fires the quiz the first time the user scrolls in a session.
    sessionStorage means a fresh browser session re-arms it; closing the tab
@@ -3873,7 +3836,7 @@ const Vial = (() => {
 (() => {
   const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8791' : 'https://scentral-pay.korvanlabs.workers.dev';
   const KEY = 'pk_live_51UqSPEGswAxYfwO40XpU9Txvsm6mYpMi4sSh7EVg2ZnD96g1HILMdcv6Z1UBTBmCsfSq7yH9xq94ERDND8opjDOs00fUIooM6F';                          // publishable, safe to show
-  const PERK = { 'Prestige': 'First look at new scents', 'Noir': 'A 2ml scent of your choice, on us' };
+  const PERK = { 'Reserve': 'A 2ml scent of your choice, on us', 'Prestige': 'First look at new scents', 'Noir': 'A 5ml scent of your choice, on us' };
   const box = (s, k) => ({ get: () => { try { return s.getItem(k); } catch { return null; } }, set: (v) => { try { v ? s.setItem(k, v) : s.removeItem(k); } catch {} } });
   const token = box(localStorage, 'scentral_token'), pending = box(localStorage, 'scentral_pending'), saved = box(localStorage, 'scentral_delivery');
   const S = { step: '', email: '', name: '', phone: '', addr: '', notes: '', use: true, err: '', me: null, paid: null, then: 'delivery', ...JSON.parse(saved.get() || '{}') };
@@ -3890,29 +3853,37 @@ const Vial = (() => {
   const climb = (me) => { const sp = me.spentCents, L = me.levels.findIndex((l) => l.name === me.level), now = me.levels[L], next = me.levels[L + 1], part = next ? Math.round((sp - now.from) / (next.from - now.from) * 100) : 100;
     return `<div class="climb"><div class="climb-top"><b>${now.name}</b><span>${next ? next.name : 'The inner circle'}</span></div><span class="climb-bar" role="img" aria-label="${next ? `${part}% of the way to ${next.name}` : 'You’re in the inner circle'}"><b style="width:${part}%"></b></span><p>${next ? `Spend <b>${cash(next.from - sp)}</b> more on scents to reach ${next.name}.` : 'You’re one of us. Every S$1 on scents earns 1.5 points.'}</p></div>`; };
 
-  /** Noir members choose one free 2ml scent. The server allows it once. */
-  let pick = '';
-  const gift = () => { const g = S.me && S.me.gift; if (!g) return ''; if (g.scent) return `<div class="gift" id="gift"><h3 tabindex="-1">Your Noir scent</h3><p style="margin:0">You chose <b>${esc(g.scent)}</b>, 2ml. We’ll pack it with your order.</p></div>`;
-    return `<div class="gift" id="gift"><h3 tabindex="-1">Choose your Noir scent</h3><p>Pick any 2ml scent. It’s yours, on us. You can choose once.</p><div class="gift-grid" role="group" aria-label="Scents">${CATALOG.filter((c) => !c.soldOut && c.sizes['2']).map((c) => `<button type="button" data-pick="${esc(c.id)}" aria-pressed="${pick === c.id}"><img src="../mail/${esc(c.id)}.jpg" alt="" loading="lazy"><span>${esc(cleanName(c.name))}</span></button>`).join('')}</div><p class="gift-err" role="alert"></p><button class="go" type="button" data-do="gift" ${pick ? '' : 'disabled'}>${pick ? `Choose ${esc(cleanName(CATALOG.find((c) => c.id === pick).name))}` : 'Choose a scent'}</button></div>`; };
+  /** The free decant a level gives: choose the scent, then have it now or with the next order. The server allows each one once. */
+  let pick = '', how = 'next';
+  const gifts = (state) => ((S.me && S.me.gifts) || []).filter((g) => g.state === state).reverse();       // highest level first
+  const short = (g) => { const c = CATALOG.find((x) => x.id === g.id); return esc(c ? cleanName(c.name) : g.scent); };
+  const giftGo = () => { const c = CATALOG.find((x) => x.id === pick); return !c ? 'Choose a scent' : how === 'now' ? 'Send it to me now' : 'Add it to my next order'; };
+  const gift = () => { const [g, more] = gifts('choose'), had = [...gifts('next').map((x) => `<div class="gift had"><h3 tabindex="-1">${short(x)}, ${x.ml}ml</h3><p>Waiting for your next order. We’ll add it for you, and that whole order has free delivery.</p></div>`), ...gifts('sent').map((x) => `<div class="gift had"><h3 tabindex="-1">${short(x)}, ${x.ml}ml</h3><p>We’re sending it to you now, with free delivery.</p></div>`)].join('');
+    if (!g) return `<div id="gift">${had}</div>`;
+    const list = CATALOG.filter((c) => !c.soldOut && c.sizes[g.ml]); if (!list.some((c) => c.id === pick)) pick = '';
+    const way = (v, t, d) => `<button type="button" data-how="${v}" aria-pressed="${how === v}"><b>${t}</b><span>${d}</span></button>`;
+    return `<div id="gift">${had}<form class="gift" data-level="${g.level}"><h3 tabindex="-1">Your free ${g.ml}ml scent</h3><p>For reaching ${g.level}. Pick any scent, it’s on us.${more ? ` You have a free ${more.ml}ml to choose after this one too.` : ''}</p><div class="gift-grid" role="group" aria-label="Scents">${list.map((c) => `<button type="button" data-pick="${esc(c.id)}" aria-pressed="${pick === c.id}"><img src="../mail/${esc(c.id)}.jpg" alt="" loading="lazy"><span>${esc(cleanName(c.name))}</span></button>`).join('')}</div>
+      <div class="gift-how" role="group" aria-label="When would you like it?">${way('next', 'With my next order', 'Added by itself. The whole order gets free delivery.')}${way('now', 'Send it now', 'On its own, with free delivery.')}</div>
+      <div class="gift-to"${how === 'now' ? '' : ' hidden'}>${toFields()}</div><p class="gift-err" role="alert"></p><button class="go" ${pick ? '' : 'disabled'}>${giftGo()}</button></form></div>`; };
 
   /** Plays once when someone reaches a new level, by itself. Each film is longer and grander than the one before; Noir ends with choosing their scent. */
   const met = box(localStorage, 'scentral_met');
   const WELCOME = {                                                       // words, the button, and when in the film the words come in
-    Reserve: ['Welcome to Reserve', 'The blue card is yours. From now on, every S$1 on scents earns 1.1 points.', 'See my membership', 1.6],
-    Prestige: ['You’ve made Prestige', 'The gold card is yours. You’ll get a first look at new scents, and every S$1 on scents earns 1.25 points.', 'See my membership', 2.3],
-    Noir: ['You’re one of us now', 'This is Noir, the inner circle of Scentral SG. There’s no level above it. To welcome you in, choose any 2ml scent. It’s on us.', 'Choose your scent', 4.1],
+    Reserve: ['Welcome to Reserve', 'The blue card is yours, and every S$1 on scents now earns 1.1 points. To welcome you in, choose any 2ml scent. It’s on us.', 'Choose your scent', 1.6],
+    Prestige: ['Welcome to Prestige', 'The gold card is yours. You’ll get a first look at new scents, and every S$1 on scents earns 1.25 points.', 'See my membership', 2.3],
+    Noir: ['You’re one of us now', 'This is Noir, the inner circle of Scentral SG. There’s no level above it. To welcome you in, choose any 5ml scent. It’s on us.', 'Choose your scent', 4.1],
   };
   function reveal() {
-    const me = S.me, w = me && WELCOME[me.level]; if (!w || $('.noir') || (me.level === 'Noir' && me.gift !== 'choose')) return;
+    const me = S.me, w = me && WELCOME[me.level]; if (!w || $('.noir')) return; const free = gifts('choose').some((g) => g.level === me.level); if (me.level === 'Noir' && !free) return;
     const rank = (n) => me.levels.findIndex((l) => l.name === n), [who, seen] = (met.get() || '').split('|'); if (who === me.email && rank(seen) >= rank(me.level)) return;
-    const [title, line, act, at] = w, low = me.level.toLowerCase(), noir = low === 'noir', still = matchMedia('(prefers-reduced-motion: reduce)').matches, d = document.createElement('div');
+    const [title, words0, act0, at] = w, act = !free ? 'See my membership' : act0, line = free ? words0 : words0.replace(/ To welcome you in.*/, ''), low = me.level.toLowerCase(), still = matchMedia('(prefers-reduced-motion: reduce)').matches, d = document.createElement('div');
     d.className = `noir at-${low}`; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', title);
     d.innerHTML = `<div class="noir-in">${still ? face(me.level, 'noir-card') : `<video class="noir-card" src="../cards/${low}.mp4" poster="../cards/${low}-start.jpg" width="1080" height="1080" muted playsinline preload="auto" aria-label="Your ${me.level} card"></video>`}<div class="noir-words"><h2 tabindex="-1">${title}</h2><p>${line}</p><button class="go" type="button">${act}</button><button class="link" type="button">Later</button></div></div>`;
     document.body.append(d); met.set(`${me.email}|${me.level}`); const was = document.activeElement, words = d.querySelector('.noir-words'), v = d.querySelector('video'), [yes, later] = d.querySelectorAll('button');
     let shown = false; const say = () => { if (shown) return; shown = true; d.classList.add('said'); words.inert = false; words.querySelector('h2').focus({ preventScroll: true }); }; words.inert = true;
     const swap = () => { if (v && v.isConnected) v.outerHTML = face(me.level, 'noir-card'); say(); };          // no video: show the card itself
     if (v) { v.addEventListener('timeupdate', () => { if (v.currentTime > at) say(); }); v.addEventListener('error', swap); v.play().catch(swap); setTimeout(() => { if (v.currentTime < .1) swap(); else say(); }, 5000 + at * 1000); } else say();
-    const end = (go) => { d.classList.add('gone'); setTimeout(() => d.remove(), still ? 0 : 500); if (go) { const to = noir ? '#gift' : '.held'; if (S.step !== 'rewards' && !(noir && ck.querySelector(to))) show('rewards'); const e = ck.querySelector(to); e?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: noir ? 'start' : 'center' }); (noir ? e?.querySelector('h3') : ck.querySelector('h2'))?.focus({ preventScroll: true }); } else was?.focus?.({ preventScroll: true }); };
+    const end = (go) => { d.classList.add('gone'); setTimeout(() => d.remove(), still ? 0 : 500); if (go) { const to = free ? '#gift' : '.held'; if (S.step !== 'rewards' && !(free && ck.querySelector(to))) show('rewards'); const e = ck.querySelector(to); e?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: free ? 'start' : 'center' }); (free ? e?.querySelector('form h3') : ck.querySelector('h2'))?.focus({ preventScroll: true }); } else was?.focus?.({ preventScroll: true }); };
     yes.onclick = () => end(true); later.onclick = () => end(false);
     d.addEventListener('keydown', (e) => { if (e.key === 'Escape') return shown ? end(false) : say(); if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === yes ? later : yes).focus(); } });
   }
@@ -3929,9 +3900,9 @@ const Vial = (() => {
       r = await fetch(API + path, { method: body ? 'POST' : 'GET', headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(token.get() ? { Authorization: `Bearer ${token.get()}` } : {}) }, body: body && JSON.stringify(body) });
     } catch { throw Object.assign(new Error('We can’t connect right now. Check your internet and try again.'), { status: 0 }); }
     const d = await r.json().catch(() => ({}));
-    if (r.status === 401) { token.set(null); S.me = null; paint(); }
+    if (r.status === 401) { token.set(null); S.me = null; paint(); renderCart(); }
     if (!r.ok) throw Object.assign(new Error(d.error || 'Something went wrong. Please try again.'), { status: r.status });
-    if (d.me) { S.me = d.me; paint(); }
+    if (d.me) { S.me = d.me; paint(); renderCart(); }
     return d;
   }
 
@@ -3946,15 +3917,18 @@ const Vial = (() => {
     }
     cart = [...m.values()]; saveCart(); renderCart();
   }
+  /** Decants waiting for the next order go in by themselves, and that order is delivered free. */
+  const waiting = () => gifts('next');
+  window.scFree = () => waiting().map((g) => ({ name: short(g), ml: g.ml }));
   function totals() {
     const before = Math.round(cart.reduce((s, l) => s + l.unit * l.qty, 0) * 100), del = Math.round(deliveryFee(cart, before / 100).amt * 100), me = S.me;
     const canUse = !!me && me.points >= me.reward.points && before >= me.reward.cents, off = S.use && canUse ? me.reward.cents : 0;
     const L = me && me.levels.find((l) => l.name === me.level);
-    return { lines: cart.map((l) => ({ name: l.name, size: l.size, qty: l.qty, cents: Math.round(l.unit * l.qty * 100) })), off, canUse, delivery: del, total: before - off + del, earn: L ? Math.floor((before - off) * Math.round(L.rate * 100) / 10000) : 0 };
+    return { lines: cart.map((l) => ({ name: l.name, size: l.size, qty: l.qty, cents: Math.round(l.unit * l.qty * 100) })).concat(waiting().map((g) => ({ name: g.scent, size: g.ml, qty: 1, cents: 0 }))), off, canUse, delivery: del, total: before - off + del, earn: L ? Math.floor((before - off) * Math.round(L.rate * 100) / 10000) : 0 };
   }
   /** Did this order lift them to the level they're at now? */
   const reached = () => { const l = S.me.levels.find((x) => x.name === S.me.level); return l.from > 0 && S.me.spentCents - (S.paid.total - S.paid.delivery) < l.from; };
-  const rows = (t) => t.lines.map((l) => `<div class="row"><span>${esc(l.name)}, ${esc(l.size)}ml × ${l.qty}</span><span>${cash(l.cents)}</span></div>`).join('')
+  const rows = (t) => t.lines.map((l) => `<div class="row"><span>${esc(l.name)}, ${esc(l.size)}ml × ${l.qty}</span><span>${l.cents ? cash(l.cents) : 'Free'}</span></div>`).join('')
     + (t.off ? `<div class="row save"><span>Points used</span><span>−${cash(t.off)}</span></div>` : '')
     + `<div class="row"><span>Delivery</span><span>${t.delivery ? cash(t.delivery) : 'Free'}</span></div><div class="row sum"><span>Total</span><span>${cash(t.total)}</span></div>`;
   /** The points bar, filling with what this order earned. */
@@ -3965,6 +3939,11 @@ const Vial = (() => {
   const field = (id, label, extra, area) => `<label class="f">${label}${area ? `<textarea class="t" id="${id}" rows="3" ${extra}>${esc(S[id])}</textarea>` : `<input class="t" id="${id}" value="${esc(S[id])}" ${extra}>`}</label>`;
   const err = () => `<div class="err" role="alert">${esc(S.err)}</div>`;
 
+  const nameField = () => field('name', 'Name', 'autocomplete="name" maxlength="80" required'), phoneField = () => field('phone', 'Phone', 'type="tel" autocomplete="tel" maxlength="20" required pattern="(\\+?65)?\\s?[3689]\\d{3}\\s?\\d{4}" title="A Singapore number, like 9123 4567" placeholder="9123 4567"');
+  const addrField = () => field('addr', 'Address', 'autocomplete="street-address" maxlength="200" required placeholder="Block, street, unit number, postal code"', 1);
+  /** Where a decant sent on its own goes. Switched off while it's hidden, so it can't hold up the button. */
+  const toFields = () => `<fieldset${how === 'now' ? '' : ' disabled'}><div class="two">${nameField()}${phoneField()}</div>${addrField()}</fieldset>`;
+
   const VIEW = {
     email: () => `${steps()}<h2>Your <em>email</em></h2><p>We’ll send you a 6-digit code. No password needed. It also saves your ${S.then === 'rewards' ? 'rewards' : 'rewards and your order'}.</p>
       <form>${field('email', 'Email', 'type="email" autocomplete="email" maxlength="254" required placeholder="name@example.com"')}${err()}<button class="go">Email me a code</button></form>`,
@@ -3972,8 +3951,8 @@ const Vial = (() => {
       <form><label class="f">6-digit code<input class="t code" id="code" inputmode="numeric" autocomplete="one-time-code" pattern="\\d{6}" title="6 numbers" maxlength="6" required></label>${err()}<button class="go">Continue</button></form>
       <button class="link" data-do="resend">Send a new code</button> &nbsp; <button class="link" data-go="email">Change email</button>`,
     delivery: () => `${steps()}<h2>Where should we <em>deliver?</em></h2><p>Anywhere in Singapore. Signed in as <b>${esc(S.me.email)}</b>. <button class="link" data-do="signout">Not you?</button></p>
-      <form><div class="two">${field('name', 'Name', 'autocomplete="name" maxlength="80" required')}${field('phone', 'Phone', 'type="tel" autocomplete="tel" maxlength="20" required pattern="(\\+?65)?\\s?[3689]\\d{3}\\s?\\d{4}" title="A Singapore number, like 9123 4567" placeholder="9123 4567"')}</div>
-      ${field('addr', 'Address', 'autocomplete="street-address" maxlength="200" required placeholder="Block, street, unit number, postal code"', 1)}${field('notes', 'Notes <small>(optional)</small>', 'maxlength="480" placeholder="Best time to deliver, gate code"', 1)}<button class="go">Continue to payment</button></form>`,
+      <form><div class="two">${nameField()}${phoneField()}</div>
+      ${addrField()}${field('notes', 'Notes <small>(optional)</small>', 'maxlength="480" placeholder="Best time to deliver, gate code"', 1)}<button class="go">Continue to payment</button></form>`,
     payment: () => { const t = totals(), R = S.me.reward, p = S.me.points;
       return `${steps()}<h2>Pay <em>${cash(t.total)}</em></h2><p>You’ll earn <b>${t.earn} points</b> with this order.</p>
       <div class="use">${Vial.html()}<p><b>You have ${p} points.</b><br>${t.canUse ? S.use ? `We’ve taken ${cash(R.cents)} off for you.` : `Use ${R.points} for ${cash(R.cents)} off.` : `Every ${R.points} points is ${cash(R.cents)} off.`}${Vial.bar(p / R.points)}</p>${t.canUse ? `<button data-do="use" >${S.use ? 'Save them for later' : `Use ${cash(R.cents)} off`}</button>` : ''}</div>
@@ -3989,7 +3968,7 @@ const Vial = (() => {
       <h3>Your points</h3><p>Every order earns points. Every ${R.points} points is ${cash(R.cents)} off.</p>
       <div class="rw">${Vial.html()}<div><div class="big"><span data-count="${p}">${p}</span><small>points</small></div>${Vial.bar((p % R.points) / R.points, 0)}<p style="margin:14px 0 0">${p >= R.points ? `<b>${cash(R.cents)} off is ready. We’ll take it off your next order for you.</b> ` : ''}${R.points - (p % R.points)} more points gets you ${p >= R.points ? 'another ' : ''}${cash(R.cents)} off.</p></div></div>
       <h3>All levels</h3>${levelCards(levels, L)}
-      <h3>How it works</h3><p>You earn points on scents, not on delivery. When you have enough, we take ${cash(R.cents)} off at checkout for you, once per order. You can save them for later if you like. Using points never costs you free delivery. Points last 12 months after your latest order.</p><button class="link" data-do="signout">Sign out</button>`; },
+      <h3>How it works</h3><p>You earn points on scents, not on delivery. When you have enough, we take ${cash(R.cents)} off at checkout for you, once per order. You can save them for later if you like. Using points never costs you free delivery. Points last 12 months after your latest order. Free decants never cost you delivery.</p><button class="link" data-do="signout">Sign out</button>`; },
   };
 
   function show(step) {
@@ -4020,7 +3999,7 @@ const Vial = (() => {
       if (me !== turn) return;
       try {
         const t = totals();
-        const [s, d] = await Promise.all([loadStripe(), call('/shop/pay', { cart: cart.map((l) => ({ id: l.id, size: l.size, qty: l.qty })), details: { name: S.name, phone: S.phone, address: S.addr }, notes: S.notes, usePoints: !!t.off, expectedCents: t.total, requestId: `web-${crypto.randomUUID()}` })]);
+        const [s, d] = await Promise.all([loadStripe(), call('/shop/pay', { cart: cart.map((l) => ({ id: l.id, size: l.size, qty: l.qty })), details: { name: S.name, phone: S.phone, address: S.addr }, notes: S.notes, gifts: true, usePoints: !!t.off, expectedCents: t.total, requestId: `web-${crypto.randomUUID()}` })]);
         if (me !== turn) return;
         stripe = s;
         if (d.paid) { pending.set(d.id); return check(); }    // their last try had already gone through
@@ -4071,6 +4050,11 @@ const Vial = (() => {
 
   ck.addEventListener('submit', async (e) => { e.preventDefault();
     for (const i of ck.querySelectorAll('.t')) if (i.id in S) S[i.id] = i.value.trim();
+    if (e.target.matches('.gift')) { const f = e.target, go = f.querySelector('.go'); if (!pick) return; go.disabled = true; f.querySelector('.gift-err').textContent = '';
+      try { if (how === 'now') saved.set(JSON.stringify({ name: S.name, phone: S.phone, addr: S.addr }));
+        await call('/shop/gift', { level: f.dataset.level, scent: pick, how, details: how === 'now' ? { name: S.name, phone: S.phone, address: S.addr } : undefined }); pick = '';
+        const box = ck.querySelector('#gift'); box.outerHTML = gift(); const n = ck.querySelector('#gift'); n.scrollIntoView({ block: 'start' }); n.querySelector('h3')?.focus({ preventScroll: true });
+      } catch (x) { if (x.status === 401) { S.then = 'rewards'; show('email'); return fail(x); } f.querySelector('.gift-err').textContent = x.message; go.disabled = false; } return; }
     if (S.step === 'delivery') { saved.set(JSON.stringify({ name: S.name, phone: S.phone, addr: S.addr })); return show('payment'); }
     busy(true);
     try {
@@ -4079,15 +4063,15 @@ const Vial = (() => {
     } catch (x) { fail(x); busy(false); } });
   ck.addEventListener('click', async (e) => { const b = e.target.closest('button'); if (!b) return; const { go, do: act } = b.dataset;
     if (go) { if (S.step === 'payment') turn++; return show(go); }
-    if (b.dataset.pick) { pick = b.dataset.pick; const c = CATALOG.find((x) => x.id === pick), g = b.closest('.gift'); for (const x of g.querySelectorAll('[data-pick]')) x.setAttribute('aria-pressed', x === b); const o = g.querySelector('.go'); o.disabled = false; o.textContent = `Choose ${cleanName(c.name)}`; return; }
-    if (act === 'gift') { const g = b.closest('.gift'); b.disabled = true; try { await call('/shop/gift', { scent: pick }); g.outerHTML = gift(); ck.querySelector('#gift').scrollIntoView({ block: 'center' }); ck.querySelector('#gift h3').focus({ preventScroll: true }); } catch (x) { g.querySelector('.gift-err').textContent = x.message; b.disabled = false; } return; }
+    if (b.dataset.pick) { pick = b.dataset.pick; const g = b.closest('.gift'); for (const x of g.querySelectorAll('[data-pick]')) x.setAttribute('aria-pressed', x === b); const o = g.querySelector('.go'); o.disabled = false; o.textContent = giftGo(); return; }
+    if (b.dataset.how) { how = b.dataset.how; const g = b.closest('.gift'), to = g.querySelector('.gift-to'); for (const x of g.querySelectorAll('[data-how]')) x.setAttribute('aria-pressed', x === b); to.hidden = how !== 'now'; to.querySelector('fieldset').disabled = how !== 'now'; g.querySelector('.go').textContent = giftGo(); return; }
     if (act === 'close') { turn++; return hide(); }
     if (act === 'pay') return pay();
     if (act === 'check') return check();
     if (act === 'again') return show(S.me && S.name ? 'payment' : 'delivery');
     if (act === 'retry') { S.err = ''; return show('payment'); }
     if (act === 'use') { S.use = !S.use; const y = ck.scrollTop; S.err = ''; show('payment'); ck.scrollTop = y; return; }
-    if (act === 'signout') { window.scLast?.([]); try { await call('/shop/signout', {}); } catch {} token.set(null); saved.set(null); Object.assign(S, { me: null, email: '', name: '', phone: '', addr: '', notes: '', use: true }); paint(); return show('email'); }
+    if (act === 'signout') { window.scLast?.([]); try { await call('/shop/signout', {}); } catch {} token.set(null); saved.set(null); Object.assign(S, { me: null, email: '', name: '', phone: '', addr: '', notes: '', use: true }); paint(); renderCart(); return show('email'); }
     if (act === 'resend') { try { await call('/shop/start', { email: S.email }); fail(new Error('New code sent.')); } catch (x) { fail(x); } } });
   $('#checkoutBtn').addEventListener('click', () => enter('delivery'));
   document.addEventListener('click', (e) => { const a = e.target.closest('[data-rewards]'); if (a) { e.preventDefault(); enter('rewards'); } });
