@@ -231,46 +231,52 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
   root.classList.add('live');
   stage.append(vialbox, phonebox);   // they travel between scenes, so they can't live inside one
 
-  /* ---- The decant: 120 rendered frames. 0-78 is one full turn, 78-119 lifts the cap. ---- */
-  const TURN = 78, LAST = 119;
-  const small = innerWidth <= 760, dir = small ? 'vial/s/' : 'vial/l/';
+  /* ---- The decant. Pictures 0-311 are one full turn, 312-472 lift the cap (3d/swish.py "fine", tools/vialpack.py).
+     Only the part that changes is stored: BOX is where it goes on the whole bottle, in 480 x 1500 dots. ---- */
+  const TURN = 312, LAST = 472, BOX = [[123, 774, 234, 693], [123, 57, 234, 750]];
+  const small = innerWidth <= 760, dir = small ? 'vial/s/' : 'vial/l/', fine = small ? 'vial/turn/s/' : 'vial/turn/l/';
   const canvas = document.createElement('canvas'); canvas.className = 'vial';
   canvas.width = small ? 320 : 480; canvas.height = small ? 1000 : 1500;
   canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', $('still').alt);
   const ctx = canvas.getContext('2d');
-  let drawn = -1;
+  let drawn = false, body = null, open = null;                          // body and open: the whole bottle, cap on and cap off
   ctx.imageSmoothingQuality = 'high';
-  /* Every picture is kept packed (files); only those that may be needed next are unpacked (ready), away from the
-     page's own thread so scrolling never waits. CROP leaves out the empty sides. */
-  const files = [], ready = new Map(), waiting = new Set(), NEAR = 14, CROP = [.2, .6];
-  const apart = (a, b) => a < TURN && b < TURN ? Math.min(Math.abs(a - b), TURN - Math.abs(a - b)) : Math.abs(a - b);
-  const keep = i => i < 9 || (i > TURN - 9 && i < TURN + 13) || apart(i, aim) <= NEAR;
-  let aim = 0;
+  /* Every picture is kept packed (files); only a coarse set and those near the current one are unpacked (ready), away
+     from the page's own thread so scrolling never waits. */
+  const files = [], ready = new Map(), waiting = new Set(), NEAR = 40;
+  const round = i => Math.min(i % TURN, TURN - i % TURN);
+  const apart = (a, b) => a < TURN && b < TURN ? round(Math.abs(a - b)) : a >= TURN && b >= TURN ? Math.abs(a - b) : a < TURN ? round(a) + b - TURN : round(b) + a - TURN;
+  const keep = i => (i < TURN ? i : i - TURN) % 8 === 0 || apart(i, aim) <= NEAR;
+  let aim = 0, calm = 1;
   async function unpack(i) {
     waiting.add(i);
-    try {
-      const x = Math.round(canvas.width * CROP[0]), w = Math.round(canvas.width * CROP[1]);
-      const b = await createImageBitmap(files[i], x, 0, w, canvas.height);
-      if (keep(i)) { ready.set(i, b); if (i === aim || drawn < 0 || apart(i, aim) < apart(drawn, aim)) draw(aim); } else b.close();
-    } catch { files[i] = null; }
+    try { const b = await createImageBitmap(files[i]); if (keep(i)) ready.set(i, b); else b.close(); } catch { files[i] = null; }
     waiting.delete(i); more();
   }
   function more() {                                                    // nearest first, at most 8 at once
+    if (waiting.size >= 8) return;
     const want = []; for (let i = 0; i <= LAST; i++) if (files[i] && !ready.has(i) && !waiting.has(i) && keep(i)) want.push(i);
-    want.sort((a, b) => apart(a, aim) - apart(b, aim)).slice(0, Math.max(0, 8 - waiting.size)).forEach(unpack);
+    want.sort((a, b) => apart(a, aim) - apart(b, aim)).slice(0, 8 - waiting.size).forEach(unpack);
   }
-  function draw(f) {
-    if (f !== aim || !ready.size) {
-      aim = f;
-      for (const [i, b] of ready) if (!keep(i) && i !== drawn) { b.close(); ready.delete(i); }
-      more();
+  /* Draws the bottle at any point between two pictures, by mixing them, so it turns evenly at every speed.
+     When it comes to rest (calm) it eases onto the nearer picture, which keeps the label crisp. */
+  function draw(p) {
+    if (p !== aim) { aim = p; for (const [i, b] of ready) if (!keep(i)) { b.close(); ready.delete(i); } more(); }
+    if (!body) return;
+    let a = Math.floor(p), b = a + 1, f = p - a; if (b === TURN) b = 0; if (b > LAST) b = LAST;
+    if (!ready.has(a) || !ready.has(b)) {                              // still arriving: the nearest one there is
+      let best = -1; for (const i of ready.keys()) if ((i >= TURN) === (p >= TURN) && (best < 0 || apart(i, p) < apart(best, p))) best = i;
+      if (best < 0) return; a = b = best; f = 0;
     }
-    let best = -1; for (const i of ready.keys()) if (best < 0 || apart(i, f) < apart(best, f)) best = i;
-    if (best < 0 || best === drawn) return;
-    const x = Math.round(canvas.width * CROP[0]);
-    ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(ready.get(best), x, 0); drawn = best;
+    f = mix(f, Math.round(f), calm);
+    const cap = p >= TURN, lift = cap && open ? (p - TURN) / (LAST - TURN) : 0, [x, y, w, h] = BOX[+cap].map(n => Math.round(n * K));
+    const lay = (im, m, X, Y) => { if (m > .003) { ctx.globalAlpha = m; ctx.drawImage(im, X, Y); ctx.globalCompositeOperation = 'lighter'; } };
+    ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, canvas.width, canvas.height);
+    lay(body, 1 - lift, 0, 0); lay(open, lift, 0, 0);
+    ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(x, y, w, h);
+    lay(ready.get(a), 1 - f, x, y); lay(ready.get(b), f, x, y);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; drawn = true;
     if (canvas.isConnected === false) $('still')?.replaceWith(canvas);
-    fill();
   }
 
   /* ---- The cologne: only the clear band above the label. 9 sheets (tipped back to front, 2 degrees apart) of
@@ -309,23 +315,26 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
     const nod = 4.6 * Math.sin(clock * 1.7 + 1.7) + Math.max(-5, Math.min(5, turn * 4));
     vs += ((level - side) * 42 - vs * 2.1) * dt; vb += ((nod - back) * 42 - vb * 2.6) * dt;
     side = Math.max(-26, Math.min(26, side + vs * dt)); back = Math.max(-8, Math.min(8, back + vb * dt));
-    if (drawn >= 0) fill();                                            // only the band is redrawn, not the whole bottle
+    if (drawn) fill();
   }
   let vialX = 0;
-  const order = [], seen = new Set();
-  for (const step of [39, 13, 6, 3, 1]) for (let i = 0; i <= LAST; i += step) if (!seen.has(i)) { seen.add(i); order.push(i); }
-  let next = 0;
-  function load() {
-    if (next >= order.length) return;
-    const i = order[next++];
-    fetch(dir + String(i).padStart(3, '0') + '.webp').then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => {
-      files[i] = b; more(); wake();
-    }).catch(() => {}).finally(load);
+  /* Packs of pictures: 0 is a coarse set of the whole movement, the next ones fill the gaps. */
+  const bitmap = async f => createImageBitmap(await (await fetch(f)).blob());
+  async function load(k) {
+    try {
+      const r = await fetch(`${fine}${k}.bin`); if (!r.ok) return;
+      const b = await r.arrayBuffer(), v = new DataView(b), n = v.getUint32(0, true); let at = 4 + n * 8;
+      for (let i = 0; i < n; i++) { const len = v.getUint32(8 + i * 8, true); files[v.getUint32(4 + i * 8, true)] = new Blob([b.slice(at, at += len)], { type: 'image/webp' }); }
+      more();
+    } catch {}
   }
   async function pour() {
-    for (const j of [4, 5, 3, 6, 2, 7, 1, 8, 0]) {
-      try { sheets[j] = await createImageBitmap(await (await fetch(`${dir}swish-${j}.webp`)).blob()); if (drawn >= 0) { const f = drawn; drawn = -1; draw(f); } wake(); } catch {}
-    }
+    for (const j of [4, 5, 3, 6, 2, 7, 1, 8, 0]) try { sheets[j] = await bitmap(`${dir}swish-${j}.webp`); } catch {}
+  }
+  async function begin() {
+    await Promise.all([bitmap(fine + 'base.webp').then(b => body = b, () => {}), load(0)]);
+    pour(); bitmap(fine + 'up.webp').then(b => open = b, () => {});
+    await load(1); await load(2); await Promise.all([load(3), load(4)]); await Promise.all([load(5), load(6)]);
   }
 
   /* ---- Notes that drift round the vial in "20 scents". ---- */
@@ -374,7 +383,7 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
     const rest = tall ? REST.tall : REST.wide;
     const at = i => glide(rest, u, i - 1);
     const cap = span(u, 2.84, 3.17) * (1 - span(u, 3.19, 3.5));
-    draw(cap > 0 ? Math.round(mix(TURN, LAST, cap)) : Math.round(turned(u) * TURN) % TURN);
+    draw(cap > 0 ? mix(TURN, LAST, ease(cap)) : turned(u) * TURN % TURN);
 
     const lean = Math.sin(u * Math.PI) * 6;                            // leans into the move
     const x = at(2) / 100 * W + px * 14, y = at(3) / 100 * H + py * 10, s = at(4) / 72.8;
@@ -428,11 +437,12 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
     if (Math.abs(to - pos) < .0005) pos = to;
     goal = timeline(to);
     const was = now;
-    now = now < 0 ? goal : now + (goal - now) * (1 - Math.exp(-dt * 4.2));
+    now = now < 0 ? goal : now + (goal - now) * (1 - Math.exp(-dt * 6.5));
     const speed = was < 0 ? 0 : clamp((now - was) / dt, -2.5, 2.5);
-    px += (tx - px) * .06; py += (ty - py) * .06;
+    const near = 1 - Math.exp(-dt * 3.7); px += (tx - px) * near; py += (ty - py) * near;
     if (Math.abs(goal - now) < .0005) now = goal;
-    if (!still) paint(now, dt);
+    calm = clamp(calm + (Math.abs(goal - now) < .002 ? dt / .5 : -dt / .15));
+    if (!still) paint(now, dt); else draw(aim);
     swish(dt, speed);
     const busy = now !== goal || pos !== to || puffs.length || (now > 2.9 && now < 3.4) || Math.abs(tx - px) + Math.abs(ty - py) > .004;
     still = !busy;                                                     // at rest only the cologne keeps moving
@@ -447,8 +457,7 @@ if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
   // Tabbing to a button brings its scene into view.
   stage.addEventListener('focusin', e => { const s = e.target.closest('.scene'); if (s && !s.classList.contains('on')) scrollTo(0, scrollFor(+s.dataset.at) * H); });
   measure();
-  for (let i = 0; i < 6; i++) load();
-  setTimeout(pour, 300);
+  begin();
 })();
 </script>
 </body>
