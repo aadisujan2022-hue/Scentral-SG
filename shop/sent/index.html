@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0e1a">
+<title>Your order | Scentral SG</title>
+<link rel="icon" href="/icon.png">
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;min-height:100dvh;background:#0a0e1a;color:#f2f2f2;font:400 16px/26px -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;padding:28px 24px 48px}
+main{max-width:420px;margin:0 auto}
+.logo{display:block;width:150px;height:auto;margin:0 auto 34px}
+h1{font:400 32px/40px Georgia,'Times New Roman',serif}
+p{color:#c3c2c8;padding-top:10px}
+ul{list-style:none;padding:0;margin:24px 0 30px;border-top:1px solid #2a3044}
+li{display:flex;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid #2a3044}
+li img{width:64px;height:64px}
+li b{display:block;font-weight:600}
+li span{color:#c3c2c8}
+button{width:100%;min-height:54px;border:0;border-radius:0;background:#d9a650;color:#0a0e1a;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible{outline:2px solid #f8e2a8;outline-offset:3px}
+#error{color:#f3b8a6}
+.links{display:flex;gap:28px;padding-top:18px}
+.links button,.links a{width:auto;min-height:44px;padding:0;display:inline-flex;align-items:center;background:none;color:#dc9a45;font-size:16px;font-weight:600;text-decoration:none;font-family:inherit}
+.links a:focus-visible{outline:2px solid #f8e2a8;outline-offset:3px}
+fieldset{border:0;padding:0;margin:0 0 26px;min-width:0}
+legend{font:400 21px/30px Georgia,'Times New Roman',serif;padding:0 0 10px}
+.pick{display:block;position:relative;cursor:pointer}
+.pick input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pick>div{border:1px solid #2a3044;padding:13px 16px;display:flex;gap:14px;justify-content:space-between}
+.pick input:checked+div{border-color:#d9a650;box-shadow:inset 0 0 0 1px #d9a650;background:#141a2b}
+.pick input:focus-visible+div{outline:2px solid #f8e2a8;outline-offset:2px}
+.couriers .pick{margin-bottom:8px}
+.pick b{font-weight:600}
+.pick small{display:block;font-size:15px;line-height:22px;color:#c3c2c8}
+.pick em{display:block;font-style:normal;font-size:14px;line-height:22px;font-weight:600;color:#dc9a45}
+.price{white-space:nowrap;font-weight:600}
+.dates{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.dates .pick>div{display:block;text-align:center;padding:9px 2px}
+.dates small{font-size:14px;line-height:20px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<img class="logo" src="/mail/logo-clear.png" alt="Scentral SG">
+<div role="status" aria-live="polite"><h1 id="title">Opening the order</h1><p id="lead"></p></div>
+<ul id="items" hidden></ul>
+<div id="choose" hidden></div>
+<button id="go" type="button" hidden></button>
+<p id="error" role="alert" hidden></p>
+<div class="links" id="links" hidden></div>
+</main>
+<script>
+(() => {
+  const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8791' : 'https://scentral-pay.korvanlabs.workers.dev';
+  const $ = (id) => document.getElementById(id), go = $('go');
+  const say = (title, lead) => { $('title').textContent = title; $('lead').textContent = lead; };
+  const oops = (t) => { $('error').textContent = t; $('error').hidden = !t; };
+  // The email's two buttons open this page: "#order" starts at the label, "#order.sent" goes straight to "has the courier got it?"
+  const [n, k, step] = location.hash.slice(1).split('.'), key = `${n}.${k}`, money = (c) => `S$${(c / 100).toFixed(2)}`;
+  const on = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-SG', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const ask = async (path, more) => {
+    try {
+      const r = await fetch(`${API}/shop/${path}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key, ...more }) });
+      const d = await r.json(); return r.ok ? d : { error: d.error || 'Something went wrong. Please try again.', gone: r.status === 404 };
+    } catch { return { error: 'No connection. Please try again.' }; }
+  };
+  let order, label, name = 'the customer', timer, chosen, day;
+  const thing = () => (order.gift ? 'free decant' : 'order'), which = () => (order.gift ? 'Free decant' : `Order ${order.no}`);
+  const button = (words, work, busy) => {
+    go.hidden = !words; go.disabled = false; go.textContent = words || '';
+    go.onclick = async () => { oops(''); go.disabled = true; go.textContent = busy; const error = await work(); if (error) { go.disabled = false; go.textContent = words; oops(error); } };
+  };
+  const links = (...all) => {
+    $('links').replaceChildren(...all.map(([words, to]) => { const e = document.createElement(typeof to === 'string' ? 'a' : 'button'); e.textContent = words; if (typeof to === 'string') { e.href = to; e.target = '_blank'; e.rel = 'noreferrer'; } else { e.type = 'button'; e.onclick = to; } return e; }));
+    $('links').hidden = !all.length;
+  };
+  const scents = (lines) => {
+    $('items').replaceChildren(...lines.map((l) => {
+      const li = document.createElement('li'), t = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span');
+      if (/^[\w-]+$/.test(l.id || '')) { const i = new Image(64, 64); i.alt = ''; i.src = `/mail/${l.id}.jpg`; li.append(i); }
+      b.textContent = l.name; s.textContent = `${l.size}ml × ${l.qty}`; t.append(b, s); li.append(t); return li;
+    }));
+    $('items').hidden = false;
+  };
+
+  // Step 2: tell the customer.
+  const sentStep = () => {
+    links(); button(); $('choose').hidden = true;
+    const { state } = order;
+    if (state === 'sent') return say(`${name} has been told`, `${which()} is marked as sent, and the email has gone out.`);
+    if (state === 'refunded') return say('This order was refunded', `${which()} doesn’t need sending, so there’s nothing to do.`);
+    if (state === 'noemail') say('No email for this customer', `We don’t have an email address for this ${thing()}. To tell them it’s coming, use the phone number in your order email.`);
+    else { say(`Does the courier have ${name}’s ${thing()}?`, `${which()}. We’ll email them that it’s on its way.`); button('Yes, it’s on its way', tell, 'Sending the email'); }
+    if (label?.state === 'bought') {
+      $('lead').append(document.createElement('br'), `Label: ${label.courier}, ${money(label.price)}, collected ${on(label.day)}. ${label.printed ? 'Printed.' : 'It prints when your laptop is on.'}`);
+      links(...(/^https:/.test(label.url || '') ? [['Open label', label.url]] : []), ...(label.printed ? [['Print again', again]] : []));
+    } else if (label && label.state !== 'off') links(['Buy a label', labelStep]);
+  };
+  const tell = async () => { const d = await ask('sent', { send: true }); if (d.error) return d.error; order.state = d.state; sentStep(); };
+
+  // Step 1: buy the label. Nothing is bought until the button is tapped.
+  const skip = ['I’ll send it another way', () => { oops(''); sentStep(); }];
+  const labelStep = () => {
+    const { state, credit } = label;
+    oops(''); links(skip); button(); $('choose').hidden = true;
+    if (state === 'offer') {
+      say(`Buy the label for ${name}’s ${thing()}?`, `${which()}.${credit != null ? ` You have ${money(credit)} of EasyParcel credit.` : ''}`);
+      chosen = label.options.find((o) => o.service === chosen?.service) || label.options[0]; day = label.dates.includes(day) ? day : label.dates[0];
+      const pay = () => {
+        oops(''); button();
+        if (credit != null && credit < chosen.price) return oops('You don’t have enough credit for this one. Choose a cheaper one, or top up in EasyParcel and open this page again.');
+        button(`Yes, buy and print for ${money(chosen.price)}`, buy, 'Buying the label');
+      };
+      const el = (tag, words, cls) => { const e = document.createElement(tag); if (words) e.textContent = words; if (cls) e.className = cls; return e; };
+      const group = (title, cls, all, isOn, fill, pick) => {
+        const f = el('fieldset'), box = el('div', '', cls); f.append(el('legend', title), box);
+        for (const x of all) { const l = el('label', '', 'pick'), r = el('input'), d = el('div'); r.type = 'radio'; r.name = cls; r.checked = isOn(x); r.onchange = () => { pick(x); pay(); }; fill(d, x); l.append(r, d); box.append(l); }
+        return f;
+      };
+      const late = (o) => !o.days ? 'Delivery time not given' : o.days[1] === 0 ? 'Arrives the same day' : `Arrives in ${o.days[0] === o.days[1] ? '' : `${o.days[0]} to `}${o.days[1]} day${o.days[1] === 1 ? '' : 's'}`;
+      $('choose').replaceChildren(
+        group('Which courier?', 'couriers', label.options, (o) => o === chosen, (d, o) => {
+          const t = el('div'); if (o.best.length) t.append(el('em', o.best.join(', ')));
+          t.append(el('b', o.courier), el('small', late(o)), el('small', o.score == null ? 'No pickup record yet' : `Collects on time ${o.score}% of the time`)); d.append(t, el('span', money(o.price), 'price'));
+        }, (o) => { chosen = o; }),
+        group('Which day should they collect it?', 'dates', label.dates, (x) => x === day, (d, x) => {
+          const t = (o) => new Date(`${x}T00:00:00Z`).toLocaleDateString('en-SG', { ...o, timeZone: 'UTC' }); d.append(el('small', t({ weekday: 'short' })), el('b', t({ day: 'numeric' })), el('small', t({ month: 'short' })));
+        }, (x) => { day = x; }));
+      $('choose').hidden = false; return pay();
+    }
+    if (state === 'buying') { say('Checking on this label', `EasyParcel didn’t give a clear answer for this ${thing()}. Tap below to check. You won’t be charged twice.`); return button('Check the label', buy, 'Checking'); }
+    say('We can’t buy this label', state === 'address' ? 'There’s no 6-digit postal code in the address. Please buy this one in EasyParcel.' : state === 'none' ? 'No courier can collect this one right now. Please try again later, or buy it in EasyParcel.' : 'EasyParcel isn’t connected right now.');
+  };
+  const buy = async () => { const d = await ask('label', { buy: label.state === 'offer' ? { service: chosen.service, price: chosen.price, day } : { service: 'same', price: 0, day: '' } }); if (d.error) return d.error; label = d; sentStep(); watch(); };
+  const again = async () => { links(); const d = await ask('label', { again: true }); if (d.error) oops(d.error); else label = d; sentStep(); watch(); };
+  // Shows "Printed" by itself once the laptop has done it. Stops after five minutes.
+  const watch = (left = 30) => { clearTimeout(timer); if (label?.state !== 'bought' || label.printed || !left || order.state !== 'ready') return; timer = setTimeout(async () => { const d = await ask('label'); if (!d.error && !go.disabled && order.state === 'ready') { label = d; if (d.printed) sentStep(); } watch(left - 1); }, 10000); };
+
+  const open = async () => {
+    oops(''); const d = await ask('sent');
+    if (d.error) {
+      say(d.gone ? 'This link doesn’t work' : 'We couldn’t open the order', d.gone ? 'Please open it from your order email again.' : d.error);
+      return d.gone ? button() : button('Try again', open, 'Opening the order');
+    }
+    order = d; name = d.name || name; scents(d.lines);
+    if (d.state === 'ready' || d.state === 'noemail') { const l = await ask('label'); label = l.error ? null : l; if (l.error && step !== 'sent') oops(l.error); }
+    if (label && !['off', 'bought'].includes(label.state) && step !== 'sent') labelStep(); else { sentStep(); watch(); }
+  };
+  addEventListener('hashchange', () => location.reload());
+  open();
+})();
+</script>
+</body>
+</html>
