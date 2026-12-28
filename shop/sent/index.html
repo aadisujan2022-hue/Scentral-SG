@@ -93,8 +93,10 @@ legend{font:400 21px/30px Georgia,'Times New Roman',serif;padding:0 0 10px}
     links(); button(); $('choose').hidden = true;
     const { state } = order;
     if (state === 'sent') return say(`${name} has been told`, `${which()} is marked as sent, and the email has gone out.`);
-    if (state === 'refunded') return say('This order was refunded', `${which()} doesn’t need sending, so there’s nothing to do.`);
-    if (state === 'noemail') say('No email for this customer', `We don’t have an email address for this ${thing()}. To tell them it’s coming, use the phone number in your order email.`);
+    const clearIt = async () => { const d = await ask('sent', { send: true }); if (d.error) return d.error; order.cleared = true; sentStep(); };
+    if (state === 'noemail' && order.cleared) return say('All done', `${which()} is marked as sent.`);
+    if (state === 'refunded') { if (order.folder && !order.cleared) button('Hide this order email', clearIt, 'Hiding it'); return say('This order was refunded', `${which()} doesn’t need sending, so there’s nothing to do.`); }
+    if (state === 'noemail') say('No email for this customer', `We don’t have an email address for this ${thing()}. To tell them it’s coming, use the phone number in your order email.`), button('Mark as sent', clearIt, 'Marking it');
     else { say(`Does the courier have ${name}’s ${thing()}?`, `${which()}. We’ll email them that it’s on its way.`); button('Yes, it’s on its way', tell, 'Sending the email'); }
     if (label?.state === 'bought') {
       $('lead').append(document.createElement('br'), `Label: ${label.courier}, ${money(label.price)}, collected ${on(label.day)}. ${label.printed ? 'Printed.' : 'It prints when your laptop is on.'}`);
