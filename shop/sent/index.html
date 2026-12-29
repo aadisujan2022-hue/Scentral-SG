@@ -60,7 +60,7 @@ legend{font:400 21px/30px Georgia,'Times New Roman',serif;padding:0 0 10px}
   const $ = (id) => document.getElementById(id), go = $('go');
   const say = (title, lead) => { $('title').textContent = title; $('lead').textContent = lead; };
   const oops = (t) => { $('error').textContent = t; $('error').hidden = !t; };
-  // The email's two buttons open this page: "#order" starts at the label, "#order.sent" goes straight to "has the courier got it?"
+  // The email's two buttons open this page: "#order" and "#order.stickers" go to the next thing to do (label, then stickers), "#order.sent" goes straight to "has the courier got it?"
   const [n, k, step] = location.hash.slice(1).split('.'), key = `${n}.${k}`, money = (c) => `S$${(c / 100).toFixed(2)}`;
   const on = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-SG', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
   const ask = async (path, more) => {
@@ -69,7 +69,7 @@ legend{font:400 21px/30px Georgia,'Times New Roman',serif;padding:0 0 10px}
       const d = await r.json(); return r.ok ? d : { error: d.error || 'Something went wrong. Please try again.', gone: r.status === 404 };
     } catch { return { error: 'No connection. Please try again.' }; }
   };
-  let order, label, name = 'the customer', timer, chosen, day;
+  let order, label, name = 'the customer', timer, chosen, day, later = false;
   const thing = () => (order.gift ? 'free decant' : 'order'), which = () => (order.gift ? 'Free decant' : `Order ${order.no}`);
   const button = (words, work, busy) => {
     go.hidden = !words; go.disabled = false; go.textContent = words || '';
@@ -88,7 +88,18 @@ legend{font:400 21px/30px Georgia,'Times New Roman',serif;padding:0 0 10px}
     $('items').hidden = false;
   };
 
-  // Step 2: tell the customer.
+  // Step 2: the bottle stickers. They print only when the button is tapped.
+  const asks = () => label?.state === 'bought' && label.asked === false;
+  const stickers = async () => { const d = await ask('label', { again: 'stickers' }); if (d.error) return d.error; label = d; next(); watch(); };
+  const stickerStep = () => {
+    const many = order.lines.reduce((a, l) => a + l.qty, 0);
+    $('choose').hidden = true; links(['Not now', () => { oops(''); later = true; next(); }], ...(/^https:/.test(label.url || '') ? [['Open label', label.url]] : []));
+    say(`Print the stickers for ${name}’s ${thing()}?`, `${which()}. ${label.printed ? 'The label is printed.' : 'The label is bought, and prints by itself as soon as your laptop is on.'}`);
+    button(many === 1 ? 'Print 1 sticker' : `Print ${many} stickers`, stickers, 'Sending to the printer');
+  };
+  const next = () => (asks() && !later && step !== 'sent' ? stickerStep() : sentStep());
+
+  // Step 3: tell the customer.
   const sentStep = () => {
     links(); button(); $('choose').hidden = true;
     const { state } = order;
@@ -99,8 +110,8 @@ legend{font:400 21px/30px Georgia,'Times New Roman',serif;padding:0 0 10px}
     if (state === 'noemail') say('No email for this customer', `We don’t have an email address for this ${thing()}. To tell them it’s coming, use the phone number in your order email.`), button('Mark as sent', clearIt, 'Marking it');
     else { say(`Does the courier have ${name}’s ${thing()}?`, `${which()}. We’ll email them that it’s on its way.`); button('Yes, it’s on its way', tell, 'Sending the email'); }
     if (label?.state === 'bought') {
-      $('lead').append(document.createElement('br'), `Label: ${label.courier}, ${money(label.price)}, collected ${on(label.day)}. ${label.printed ? 'Printed.' : 'It’s saved, and prints by itself as soon as your laptop is on.'} ${label.stickers === undefined ? '' : label.stickers ? 'Bottle stickers printed.' : 'Bottle stickers print after it, once your laptop and Niimbot are both on.'}`);
-      links(...(/^https:/.test(label.url || '') ? [['Open label', label.url]] : []), ...(label.printed ? [['Print label again', () => again(true)]] : []), ...(label.stickers ? [['Print stickers again', () => again('stickers')]] : []));
+      $('lead').append(document.createElement('br'), `Label: ${label.courier}, ${money(label.price)}, collected ${on(label.day)}. ${label.printed ? 'Printed.' : 'It’s saved, and prints by itself as soon as your laptop is on.'} ${label.stickers === undefined || asks() ? '' : label.stickers ? 'Bottle stickers printed.' : `Bottle stickers print ${label.printed ? '' : 'after it, '}once your laptop and Niimbot are both on.`}`);
+      links(...(/^https:/.test(label.url || '') ? [['Open label', label.url]] : []), ...(label.printed ? [['Print label again', () => again(true)]] : []), ...(asks() ? [['Print stickers', () => again('stickers')]] : label.stickers ? [['Print stickers again', () => again('stickers')]] : []));
     } else if (label && label.state !== 'off') links(['Buy a label', labelStep]);
   };
   const tell = async () => { const d = await ask('sent', { send: true }); if (d.error) return d.error; order.state = d.state; sentStep(); };
@@ -138,10 +149,10 @@ legend{font:400 21px/30px Georgia,'Times New Roman',serif;padding:0 0 10px}
     if (state === 'buying') { say('Checking on this label', `EasyParcel didn’t give a clear answer for this ${thing()}. Tap below to check. You won’t be charged twice.`); return button('Check the label', buy, 'Checking'); }
     say('We can’t buy this label', state === 'address' ? 'There’s no 6-digit postal code in the address. Please buy this one in EasyParcel.' : state === 'none' ? 'No courier can collect this one right now. Please try again later, or buy it in EasyParcel.' : 'EasyParcel isn’t connected right now.');
   };
-  const buy = async () => { const d = await ask('label', { buy: label.state === 'offer' ? { service: chosen.service, price: chosen.price, day } : { service: 'same', price: 0, day: '' } }); if (d.error) return d.error; label = d; sentStep(); watch(); };
+  const buy = async () => { const d = await ask('label', { buy: label.state === 'offer' ? { service: chosen.service, price: chosen.price, day } : { service: 'same', price: 0, day: '' } }); if (d.error) return d.error; label = d; next(); watch(); };
   const again = async (what) => { links(); const d = await ask('label', { again: what }); if (d.error) oops(d.error); else label = d; sentStep(); watch(); };
   // Shows "Printed" by itself once the laptop has done it. Stops after five minutes.
-  const watch = (left = 30) => { clearTimeout(timer); if (label?.state !== 'bought' || (label.printed && label.stickers !== false) || !left || order.state !== 'ready') return; timer = setTimeout(async () => { const d = await ask('label'); if (!d.error && !go.disabled && order.state === 'ready') { label = d; if (d.printed) sentStep(); } watch(left - 1); }, 10000); };
+  const watch = (left = 30) => { clearTimeout(timer); if (label?.state !== 'bought' || (label.printed && (label.stickers !== false || asks())) || !left || order.state !== 'ready') return; timer = setTimeout(async () => { const d = await ask('label'); if (!d.error && !go.disabled && order.state === 'ready') { label = d; if (d.printed) next(); } watch(left - 1); }, 10000); };
 
   const open = async () => {
     oops(''); const d = await ask('sent');
@@ -151,7 +162,7 @@ legend{font:400 21px/30px Georgia,'Times New Roman',serif;padding:0 0 10px}
     }
     order = d; name = d.name || name; scents(d.lines);
     if (d.state === 'ready' || d.state === 'noemail') { const l = await ask('label'); label = l.error ? null : l; if (l.error && step !== 'sent') oops(l.error); }
-    if (label && !['off', 'bought'].includes(label.state) && step !== 'sent') labelStep(); else { sentStep(); watch(); }
+    if (label && !['off', 'bought'].includes(label.state) && step !== 'sent') labelStep(); else { next(); watch(); }
   };
   addEventListener('hashchange', () => location.reload());
   open();
