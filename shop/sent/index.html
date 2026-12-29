@@ -99,8 +99,8 @@ legend{font:400 21px/30px Georgia,'Times New Roman',serif;padding:0 0 10px}
     if (state === 'noemail') say('No email for this customer', `We don’t have an email address for this ${thing()}. To tell them it’s coming, use the phone number in your order email.`), button('Mark as sent', clearIt, 'Marking it');
     else { say(`Does the courier have ${name}’s ${thing()}?`, `${which()}. We’ll email them that it’s on its way.`); button('Yes, it’s on its way', tell, 'Sending the email'); }
     if (label?.state === 'bought') {
-      $('lead').append(document.createElement('br'), `Label: ${label.courier}, ${money(label.price)}, collected ${on(label.day)}. ${label.printed ? 'Printed.' : 'It prints when your laptop is on.'}`);
-      links(...(/^https:/.test(label.url || '') ? [['Open label', label.url]] : []), ...(label.printed ? [['Print again', again]] : []));
+      $('lead').append(document.createElement('br'), `Label: ${label.courier}, ${money(label.price)}, collected ${on(label.day)}. ${label.printed ? 'Printed.' : 'It’s saved, and prints by itself as soon as your laptop is on.'} ${label.stickers === undefined ? '' : label.stickers ? 'Bottle stickers printed.' : 'Bottle stickers print after it, once your laptop and Niimbot are both on.'}`);
+      links(...(/^https:/.test(label.url || '') ? [['Open label', label.url]] : []), ...(label.printed ? [['Print label again', () => again(true)]] : []), ...(label.stickers ? [['Print stickers again', () => again('stickers')]] : []));
     } else if (label && label.state !== 'off') links(['Buy a label', labelStep]);
   };
   const tell = async () => { const d = await ask('sent', { send: true }); if (d.error) return d.error; order.state = d.state; sentStep(); };
@@ -139,9 +139,9 @@ legend{font:400 21px/30px Georgia,'Times New Roman',serif;padding:0 0 10px}
     say('We can’t buy this label', state === 'address' ? 'There’s no 6-digit postal code in the address. Please buy this one in EasyParcel.' : state === 'none' ? 'No courier can collect this one right now. Please try again later, or buy it in EasyParcel.' : 'EasyParcel isn’t connected right now.');
   };
   const buy = async () => { const d = await ask('label', { buy: label.state === 'offer' ? { service: chosen.service, price: chosen.price, day } : { service: 'same', price: 0, day: '' } }); if (d.error) return d.error; label = d; sentStep(); watch(); };
-  const again = async () => { links(); const d = await ask('label', { again: true }); if (d.error) oops(d.error); else label = d; sentStep(); watch(); };
+  const again = async (what) => { links(); const d = await ask('label', { again: what }); if (d.error) oops(d.error); else label = d; sentStep(); watch(); };
   // Shows "Printed" by itself once the laptop has done it. Stops after five minutes.
-  const watch = (left = 30) => { clearTimeout(timer); if (label?.state !== 'bought' || label.printed || !left || order.state !== 'ready') return; timer = setTimeout(async () => { const d = await ask('label'); if (!d.error && !go.disabled && order.state === 'ready') { label = d; if (d.printed) sentStep(); } watch(left - 1); }, 10000); };
+  const watch = (left = 30) => { clearTimeout(timer); if (label?.state !== 'bought' || (label.printed && label.stickers !== false) || !left || order.state !== 'ready') return; timer = setTimeout(async () => { const d = await ask('label'); if (!d.error && !go.disabled && order.state === 'ready') { label = d; if (d.printed) sentStep(); } watch(left - 1); }, 10000); };
 
   const open = async () => {
     oops(''); const d = await ask('sent');
