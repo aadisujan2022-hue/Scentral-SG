@@ -148,6 +148,19 @@ footer { align-items:center; }
 .follow-row a:hover, .follow-row a:active { color:#0a0e1a; background:linear-gradient(135deg,#f4d58d 0%,#d9a84e 55%,#c08f3e 100%); transform:translateY(-3px); }
 .follow-row a:hover svg, .follow-row a:active svg { fill:#0a0e1a; } .follow-row a:hover small, .follow-row a:active small { color:#0a0e1a; }
 @media (max-width:760px) { .follow-row { grid-template-columns:1fr; gap:10px; } .follow-row a { min-height:72px; padding:14px 20px; } }
+/* ---- Six to try first ---- */
+.picks { position:relative; z-index:4; display:grid; justify-items:center; gap:16px; padding:clamp(64px,9vw,110px) 0; text-align:center; background:linear-gradient(180deg,#0a0e1a,#10162a); border-top:1px solid rgba(220,197,156,.16); }
+.picks h2 { margin:0; } .picks .cta { margin-top:18px; } .picks .terms { margin:0; padding:0 20px; font-size:.92rem; color:#a7acbc; max-width:none; }
+.picks-row { display:grid; grid-template-columns:repeat(6,1fr); gap:14px; width:min(100% - 48px,1240px); margin-top:18px; }
+.picks-row a { display:flex; flex-direction:column; text-align:left; text-decoration:none; color:#f4eee4; background:rgba(220,197,156,.05); border:1px solid rgba(220,197,156,.2); transition:border-color .3s,transform .3s; }
+.picks-row a:hover, .picks-row a:focus-visible { border-color:#e2b45a; transform:translateY(-4px); }
+.picks-row img { display:block; width:100%; height:auto; aspect-ratio:4/5; object-fit:cover; }
+.picks-row b { padding:14px 14px 0; font:400 1.12rem/1.25 'Playfair Display',Georgia,serif; } .picks-row small { padding:5px 14px 12px; font:400 .84rem/1.4 Inter,sans-serif; color:#a7acbc; }
+.picks-row span { margin-top:auto; padding:11px 14px; border-top:1px solid rgba(220,197,156,.16); font:400 .9rem/1.2 Inter,sans-serif; color:#a7acbc; display:flex; justify-content:space-between; } .picks-row i { font-style:normal; font-weight:500; color:#e2b45a; }
+@media (max-width:1000px) { .picks-row { width:100%; grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:min(56vw,230px); overflow-x:auto; padding:4px 24px 14px; scroll-snap-type:x mandatory; scroll-padding:0 24px; scrollbar-width:none; } .picks-row::-webkit-scrollbar { display:none; } .picks-row a { scroll-snap-align:start; } }
+.soon { color:#a7acbc; font:400 .9rem/1.4 Inter,sans-serif; text-underline-offset:4px; display:inline-flex; align-items:center; min-height:44px; } .soon:hover { color:#dcc59c; } @media (max-width:760px),(max-aspect-ratio:85/100) { .live #s5 .soon { display:none; } }
+.live #s0 .foot .from { display:block; margin:0 0 2px; max-width:none; color:#dcc59c; font:400 .95rem/1.4 Inter,sans-serif; white-space:nowrap; }
+@media (min-width:761px) and (min-aspect-ratio:85/100) { .live #s0 .foot { flex-direction:column; align-items:flex-end; gap:12px; } }
 </style>
 </head>
 <body>
@@ -155,7 +168,7 @@ footer { align-items:center; }
 <div class="glow"></div>
 <header>
   <a class="logo" href="#top" aria-label="Scentral SG, back to top"><img src="logo-mark.png" width="240" height="223" alt=""></a>
-  <div class="actions"><div role="group" class="social" aria-label="Social media"><a href="https://www.instagram.com/scentral_sg/" target="_blank" rel="noopener" aria-label="Scentral SG on Instagram"><svg aria-hidden="true"><use href="#so-instagram"/></svg></a><a href="https://www.tiktok.com/@scentral_sg" target="_blank" rel="noopener" aria-label="Scentral SG on TikTok"><svg aria-hidden="true"><use href="#so-tiktok"/></svg></a><a href="https://www.youtube.com/@scentral_SG" target="_blank" rel="noopener" aria-label="Scentral SG on YouTube"><svg aria-hidden="true"><use href="#so-youtube"/></svg></a></div><a class="web" href="shop/">Continue on the web</a><a class="cta" data-cta="short" href="https://wa.me/6587636011">Get the app</a></div>
+  <div class="actions"><div role="group" class="social" aria-label="Social media"><a href="https://www.instagram.com/scentral_sg/" target="_blank" rel="noopener" aria-label="Scentral SG on Instagram"><svg aria-hidden="true"><use href="#so-instagram"/></svg></a><a href="https://www.tiktok.com/@scentral_sg" target="_blank" rel="noopener" aria-label="Scentral SG on TikTok"><svg aria-hidden="true"><use href="#so-tiktok"/></svg></a><a href="https://www.youtube.com/@scentral_SG" target="_blank" rel="noopener" aria-label="Scentral SG on YouTube"><svg aria-hidden="true"><use href="#so-youtube"/></svg></a></div><a class="web" data-cta="short" href="https://wa.me/6587636011">Get the app</a><a class="cta" href="shop/#buy">Shop</a></div>
 </header>
 <main id="top">
   <div class="stage">
@@ -164,7 +177,7 @@ footer { align-items:center; }
     <section class="scene" id="s0" data-at="0">
       <h1><span class="big a">Try Before</span> <em class="big b">You Buy.</em></h1>
       <div class="vialbox" id="vialbox"><div class="bob"><img class="vial" id="still" src="vial/l/000.webp" width="480" height="1500" alt="A small Scentral SG glass vial filled with amber cologne"></div></div>
-      <div class="foot"><a class="cta" data-cta="long" href="https://wa.me/6587636011">Get the app</a><div role="group" class="social" aria-label="Social media"><a href="https://www.instagram.com/scentral_sg/" target="_blank" rel="noopener" aria-label="Scentral SG on Instagram"><svg aria-hidden="true"><use href="#so-instagram"/></svg></a><a href="https://www.tiktok.com/@scentral_sg" target="_blank" rel="noopener" aria-label="Scentral SG on TikTok"><svg aria-hidden="true"><use href="#so-tiktok"/></svg></a><a href="https://www.youtube.com/@scentral_SG" target="_blank" rel="noopener" aria-label="Scentral SG on YouTube"><svg aria-hidden="true"><use href="#so-youtube"/></svg></a></div></div>
+      <div class="foot"><p class="from">2ml from S$3.50, delivered in Singapore</p><a class="cta" href="shop/#buy">Shop decants</a><div role="group" class="social" aria-label="Social media"><a href="https://www.instagram.com/scentral_sg/" target="_blank" rel="noopener" aria-label="Scentral SG on Instagram"><svg aria-hidden="true"><use href="#so-instagram"/></svg></a><a href="https://www.tiktok.com/@scentral_sg" target="_blank" rel="noopener" aria-label="Scentral SG on TikTok"><svg aria-hidden="true"><use href="#so-tiktok"/></svg></a><a href="https://www.youtube.com/@scentral_SG" target="_blank" rel="noopener" aria-label="Scentral SG on YouTube"><svg aria-hidden="true"><use href="#so-youtube"/></svg></a></div></div>
     </section>
 
     <section class="scene" id="s1" data-at="1"><div class="copy l">
@@ -192,13 +205,21 @@ footer { align-items:center; }
     </section>
 
     <section class="scene" id="s5" data-at="6"><div class="copy">
-      <span class="caps">Scentral SG for iPhone</span>
-      <h2 id="end">The shop is moving <em>to the app.</em></h2>
+      <span class="caps">Your turn</span>
+      <h2 id="end">Start small. <em>Find the one.</em></h2>
       <p id="perks"></p>
-      <a class="cta" data-cta="long" href="https://wa.me/6587636011">Get the app</a>
+      <a class="cta" href="shop/#buy">Shop decants</a>
+      <a class="soon" data-cta="long" href="https://wa.me/6587636011">Get the app</a>
     </div></section>
   </div>
 </main>
+<section class="picks" id="picks" aria-labelledby="picksT">
+  <span class="caps">Where to start</span>
+  <h2 id="picksT">Six to try <em>first.</em></h2>
+  <div class="picks-row"><a href="shop/?scent=le-beau"><img src="scents/le-beau.webp" width="600" height="750" loading="lazy" decoding="async" alt=""><b>JPG Le Beau</b><small>Pineapple, coconut, tonka</small><span>2ml <i>S$6.00</i></span></a><a href="shop/?scent=eros"><img src="scents/eros.webp" width="600" height="750" loading="lazy" decoding="async" alt=""><b>Versace Eros</b><small>Mint, green apple, vanilla</small><span>2ml <i>S$6.50</i></span></a><a href="shop/?scent=tf-orchid"><img src="scents/tf-orchid.webp" width="600" height="750" loading="lazy" decoding="async" alt=""><b>Tom Ford Black Orchid</b><small>Dark, rich, unforgettable</small><span>2ml <i>S$8.50</i></span></a><a href="shop/?scent=stronger"><img src="scents/stronger.webp" width="600" height="750" loading="lazy" decoding="async" alt=""><b>Stronger With You Parfum</b><small>Warm, sweet, spicy</small><span>2ml <i>S$7.50</i></span></a><a href="shop/?scent=sauvage-edp"><img src="scents/sauvage-edp.webp" width="600" height="750" loading="lazy" decoding="async" alt=""><b>Dior Sauvage EDP</b><small>Fresh, spicy, everyday</small><span>2ml <i>S$7.50</i></span></a><a href="shop/?scent=mashaer"><img src="scents/mashaer.webp" width="600" height="750" loading="lazy" decoding="async" alt=""><b>Mashaer Oud</b><small>Oud at a small price</small><span>2ml <i>S$3.50</i></span></a></div>
+  <a class="cta" href="shop/#buy"><span>See all <span id="count2">20</span> scents</span></a>
+  <p class="terms">PayNow, Apple Pay or card. Delivery S$5.50, free from S$75.</p>
+</section>
 <section class="follow" id="follow" aria-labelledby="followT">
   <span class="caps">Follow us</span>
   <h2 id="followT">See it <em>before you smell it.</em></h2>
@@ -215,13 +236,12 @@ function setButtons(url) {
   const ask = 'https://wa.me/6587636011?text=' + encodeURIComponent('Hi Scentral SG! Tell me when the app is out.');
   for (const a of document.querySelectorAll('[data-cta]')) {
     a.href = url || ask;
-    a.textContent = url ? (a.dataset.cta === 'short' ? 'Download' : 'Download the app') : (a.dataset.cta === 'short' ? 'Notify me' : 'Tell me when it’s out');
+    a.textContent = url ? (a.dataset.cta === 'short' ? 'Download' : 'Download the app') : (a.dataset.cta === 'short' ? 'App: coming soon' : 'iPhone app coming soon. Tell me when it’s out');
   }
-  document.getElementById('end').innerHTML = url ? 'The shop has moved <em>to the app.</em>' : 'The shop is moving <em>to the app.</em>';
-  document.getElementById('perks').textContent = url ? 'Your next scent is a few taps away, delivered anywhere in Singapore.' : 'It’s nearly ready. Send us a message and we’ll tell you the day it’s out.';
+  document.getElementById('perks').textContent = 'Pick a 2ml from S$3.50, wear it for a few days, then decide. Delivered anywhere in Singapore.';
 }
 setButtons(APP_URL);
-fetch('catalog.json').then(r => r.json()).then(c => { document.getElementById('count').textContent = c.products.length; }).catch(() => {});
+fetch('catalog.json').then(r => r.json()).then(c => { document.getElementById('count').textContent = document.getElementById('count2').textContent = c.products.length; }).catch(() => {});
 
 if (!matchMedia('(prefers-reduced-motion:reduce)').matches) (() => {
   const $ = id => document.getElementById(id), root = document.documentElement;

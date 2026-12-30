@@ -2232,6 +2232,15 @@ video.noir-card { position: relative; width: var(--w); height: var(--w); margin:
 .ck .follow-row { margin:22px 0; gap:8px; } .ck .follow-row a { flex-direction:column; gap:8px; min-height:84px; padding:14px 6px; text-align:center; } .ck .follow-row svg { width:26px; height:26px; } .ck .follow-row b { font-size:.86rem; } .ck .follow-row small { display:none; } .ck .follow-row { grid-template-columns:repeat(3,1fr); }
 .hero-follow { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:12px; font-size:.95rem; color:#f4eee4; } .hero-follow .social svg { width:24px; height:24px; }
 
+/* ---- Fewer steps before the first bottle, on phones ---- */
+@media (max-width: 760px) {
+  .x-find { flex-direction: row; } .x-find input { flex: 1; } .x-find select { flex: none; width: 128px; }
+  .sc-filters { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; } .sc-filters::-webkit-scrollbar { display: none; } .sc-filter { flex: none; }
+  .stock-toast { display: none; }   /* it sat on top of the prices */
+}
+/* No app yet: the gold button at the top would only say "Notify me", so it waits for the App Store link. */
+.nav-mobile .app-btn[href*="wa.me"], .nav-menu li:has(.app-btn[href*="wa.me"]) { display: none; }
+
 /* Top of the shop: the live bottle stands between the two halves of the headline, like the main page. */
 .hero { padding: 92px 48px 64px; }
 .hero::before, .hero::after { display: none; }
@@ -2372,62 +2381,62 @@ nav .logo-word { display: none; } /* just the logo at the top */
 <!-- TICKERS -->
 <div class="ticker-wrap">
   <div class="ticker-row fwd">
-    <span class="t-item">Dior Sauvage</span><span class="t-dot">·</span>
+    <span class="t-item">JPG Le Beau</span><span class="t-dot">·</span>
     <span class="t-item">Tom Ford Black Orchid</span><span class="t-dot">·</span>
-    <span class="t-item">Acqua di Parma</span><span class="t-dot">·</span>
-    <span class="t-item">Chanel No.5</span><span class="t-dot">·</span>
-    <span class="t-item">Lattafa Asad</span><span class="t-dot">·</span>
-    <span class="t-item">Island Dreams</span><span class="t-dot">·</span>
-    <span class="t-item">Riffs Freeze</span><span class="t-dot">·</span>
-    <span class="t-item">Al Fareed</span><span class="t-dot">·</span>
-    <span class="t-item">Montblanc Explorer</span><span class="t-dot">·</span>
-    <span class="t-item">JPG Ultra Male</span><span class="t-dot">·</span>
     <span class="t-item">Versace Eros</span><span class="t-dot">·</span>
-    <span class="t-item">Parfums de Marly</span><span class="t-dot">·</span>
-    <span class="t-item">Louis Vuitton</span><span class="t-dot">·</span>
+    <span class="t-item">Louis Vuitton Mille Feux</span><span class="t-dot">·</span>
     <span class="t-item">Dior Sauvage</span><span class="t-dot">·</span>
-    <span class="t-item">Tom Ford Black Orchid</span><span class="t-dot">·</span>
-    <span class="t-item">Acqua di Parma</span><span class="t-dot">·</span>
-    <span class="t-item">Chanel No.5</span><span class="t-dot">·</span>
-    <span class="t-item">Lattafa Asad</span><span class="t-dot">·</span>
-    <span class="t-item">Island Dreams</span><span class="t-dot">·</span>
-    <span class="t-item">Riffs Freeze</span><span class="t-dot">·</span>
-    <span class="t-item">Al Fareed</span><span class="t-dot">·</span>
-    <span class="t-item">Montblanc Explorer</span><span class="t-dot">·</span>
-    <span class="t-item">JPG Ultra Male</span><span class="t-dot">·</span>
-    <span class="t-item">Versace Eros</span><span class="t-dot">·</span>
-    <span class="t-item">Parfums de Marly</span><span class="t-dot">·</span>
-    <span class="t-item">Louis Vuitton</span><span class="t-dot">·</span>
+    <span class="t-item">PDM Layton Exclusif</span><span class="t-dot">·</span>
+    <span class="t-item">YSL MYSLF</span><span class="t-dot">·</span>
+    <span class="t-item">Mashaer Oud</span><span class="t-dot">·</span>
+    <span class="t-item">Acqua di Giò Intense</span><span class="t-dot">·</span>
     <span class="t-item">Penhaligon's Endymion</span><span class="t-dot">·</span>
-    <span class="t-item">YSL MYSLF L'Absolu</span><span class="t-dot">·</span>
+    <span class="t-item">Stronger With You</span><span class="t-dot">·</span>
+    <span class="t-item">Tom Ford Oud Wood</span><span class="t-dot">·</span>
+    <span class="t-item">Valentino Coral Fantasy</span><span class="t-dot">·</span>
+    <span class="t-item">Pacific Aura</span><span class="t-dot">·</span>
+    <span class="t-item">Dior Homme Intense</span><span class="t-dot">·</span>
+    <span class="t-item">JPG Ultra Male</span><span class="t-dot">·</span>
+    <span class="t-item">YSL Y EDP</span><span class="t-dot">·</span>
+    <span class="t-item">Prada L’Homme</span><span class="t-dot">·</span>
+    <span class="t-item">JPG Le Beau</span><span class="t-dot">·</span>
+    <span class="t-item">Tom Ford Black Orchid</span><span class="t-dot">·</span>
+    <span class="t-item">Versace Eros</span><span class="t-dot">·</span>
+    <span class="t-item">Louis Vuitton Mille Feux</span><span class="t-dot">·</span>
+    <span class="t-item">Dior Sauvage</span><span class="t-dot">·</span>
+    <span class="t-item">PDM Layton Exclusif</span><span class="t-dot">·</span>
+    <span class="t-item">YSL MYSLF</span><span class="t-dot">·</span>
+    <span class="t-item">Mashaer Oud</span><span class="t-dot">·</span>
+    <span class="t-item">Acqua di Giò Intense</span><span class="t-dot">·</span>
+    <span class="t-item">Penhaligon's Endymion</span><span class="t-dot">·</span>
   </div>
   <div class="ticker-row rev">
-    <span class="t-item">Dior Homme Intense</span><span class="t-dot">·</span>
-    <span class="t-item">JPG Le Beau</span><span class="t-dot">·</span>
-    <span class="t-item">Invictus Victory</span><span class="t-dot">·</span>
-    <span class="t-item">Mashaeer</span><span class="t-dot">·</span>
-    <span class="t-item">Rayhaan Lion</span><span class="t-dot">·</span>
-    <span class="t-item">Khadlaj</span><span class="t-dot">·</span>
-    <span class="t-item">Reef 19</span><span class="t-dot">·</span>
+    <span class="t-item">Stronger With You</span><span class="t-dot">·</span>
+    <span class="t-item">Tom Ford Oud Wood</span><span class="t-dot">·</span>
+    <span class="t-item">Valentino Coral Fantasy</span><span class="t-dot">·</span>
     <span class="t-item">Pacific Aura</span><span class="t-dot">·</span>
-    <span class="t-item">Armaf Odyssey</span><span class="t-dot">·</span>
-    <span class="t-item">MCM Signature</span><span class="t-dot">·</span>
-    <span class="t-item">Layton Exclusif</span><span class="t-dot">·</span>
-    <span class="t-item">LV Mille Feux</span><span class="t-dot">·</span>
     <span class="t-item">Dior Homme Intense</span><span class="t-dot">·</span>
+    <span class="t-item">JPG Ultra Male</span><span class="t-dot">·</span>
+    <span class="t-item">YSL Y EDP</span><span class="t-dot">·</span>
+    <span class="t-item">Prada L’Homme</span><span class="t-dot">·</span>
     <span class="t-item">JPG Le Beau</span><span class="t-dot">·</span>
-    <span class="t-item">Invictus Victory</span><span class="t-dot">·</span>
-    <span class="t-item">Mashaeer</span><span class="t-dot">·</span>
-    <span class="t-item">Rayhaan Lion</span><span class="t-dot">·</span>
-    <span class="t-item">Khadlaj</span><span class="t-dot">·</span>
-    <span class="t-item">Reef 19</span><span class="t-dot">·</span>
-    <span class="t-item">Pacific Aura</span><span class="t-dot">·</span>
-    <span class="t-item">Armaf Odyssey</span><span class="t-dot">·</span>
-    <span class="t-item">MCM Signature</span><span class="t-dot">·</span>
-    <span class="t-item">Layton Exclusif</span><span class="t-dot">·</span>
-    <span class="t-item">LV Mille Feux</span><span class="t-dot">·</span>
-    <span class="t-item">Acqua di Giò Intense</span><span class="t-dot">·</span>
+    <span class="t-item">Tom Ford Black Orchid</span><span class="t-dot">·</span>
+    <span class="t-item">Versace Eros</span><span class="t-dot">·</span>
+    <span class="t-item">Louis Vuitton Mille Feux</span><span class="t-dot">·</span>
+    <span class="t-item">Dior Sauvage</span><span class="t-dot">·</span>
+    <span class="t-item">PDM Layton Exclusif</span><span class="t-dot">·</span>
+    <span class="t-item">YSL MYSLF</span><span class="t-dot">·</span>
     <span class="t-item">Mashaer Oud</span><span class="t-dot">·</span>
+    <span class="t-item">Acqua di Giò Intense</span><span class="t-dot">·</span>
+    <span class="t-item">Penhaligon's Endymion</span><span class="t-dot">·</span>
+    <span class="t-item">Stronger With You</span><span class="t-dot">·</span>
+    <span class="t-item">Tom Ford Oud Wood</span><span class="t-dot">·</span>
+    <span class="t-item">Valentino Coral Fantasy</span><span class="t-dot">·</span>
+    <span class="t-item">Pacific Aura</span><span class="t-dot">·</span>
+    <span class="t-item">Dior Homme Intense</span><span class="t-dot">·</span>
+    <span class="t-item">JPG Ultra Male</span><span class="t-dot">·</span>
+    <span class="t-item">YSL Y EDP</span><span class="t-dot">·</span>
+    <span class="t-item">Prada L’Homme</span><span class="t-dot">·</span>
   </div>
 </div>
 
@@ -3036,7 +3045,8 @@ function progBar(f) { const p = Math.max(4, Math.min(100, Math.round(f * 100)));
 function cartSuggestHTML() {
   const inCart = new Set(cart.map(l => l.id));
   const pool = CATALOG.filter(c => !inCart.has(c.id) && c.cat !== 'promo' && !c.soldOut);
-  const ranked = pool.filter(c => c.popularity === 'top').concat(pool.filter(c => c.isNew), pool);
+  const from = c => c.sizes[SIZE_ORDER.find(s => c.sizes[s] !== undefined)], near = cart.length ? from(CATALOG.find(c => c.id === cart[cart.length - 1].id) || pool[0]) : 7;
+  const ranked = [...pool].sort((a, b) => Math.abs(from(a) - near) - Math.abs(from(b) - near));   // scents at about the same price as the last one picked
   const picks = [...new Map(ranked.map(c => [c.id, c])).values()].slice(0, 3);
   if (!picks.length) return '';
   return `<div class="cart-suggest"><div class="cs-title">${cart.length ? 'Add to your order' : 'Popular right now'}</div>` +
@@ -3564,6 +3574,7 @@ const _origRenderCart = null; // marker — actual sync is in renderCart() below
    won't nag them after they've seen it once.
 */
 (function setupScrollTrigger() {
+  return;   // the quiz opens only when someone taps Find My Scent (it used to cover the shop on the first scroll)
   let seen = false;
   try { seen = sessionStorage.getItem('scentral_quiz_shown') === '1'; } catch(e){}
   if (seen) return;
@@ -3831,6 +3842,13 @@ const Vial = (() => {
     saveCart(); renderCart(); openCart();
   });
   shown(); again(); draw();
+
+  // Links from the homepage and the videos: shop/?scent=le-beau opens that scent.
+  const want = new URLSearchParams(location.search).get('scent');
+  if (want && find(want)) addEventListener('load', () => setTimeout(() => {
+    renderStage(want); document.querySelectorAll('.sc-card').forEach((c) => c.classList.toggle('active', c.dataset.id === want));
+    document.querySelector('.shop-info').parentElement.scrollIntoView({ block: 'start' });
+  }, 60));
 })();
 /* Web checkout: email code, delivery, Stripe's payment form, rewards. Prices are checked again by the server (server/shop.ts). */
 (() => {
