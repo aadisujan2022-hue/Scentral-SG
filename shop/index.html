@@ -2456,12 +2456,12 @@ nav .logo-word { display: none; } /* just the logo at the top */
       <div class="step-card">
         <div class="step-num">02</div>
         <div class="step-title">Build Your Order</div>
-        <p class="step-body">Mix and match across fragrances. Every S$1 you spend on scents earns points, and 100 points is S$5 off.</p>
+        <p class="step-body">Mix and match across fragrances. Sign in and every S$1 you spend on scents earns points. 100 points is S$5 off.</p>
       </div>
       <div class="step-card">
         <div class="step-num">03</div>
         <div class="step-title">Checkout & Pay</div>
-        <p class="step-body">Pay with PayNow, Apple Pay or card. Your confirmation comes by email, and every order earns points.</p>
+        <p class="step-body">Pay with PayNow, Apple Pay or card. Your confirmation comes by email. Sign in if you’d like to earn points.</p>
       </div>
       <div class="step-card">
         <div class="step-num">04</div>
@@ -3846,20 +3846,22 @@ const Vial = (() => {
   // Links from the homepage and the videos: shop/?scent=le-beau opens that scent.
   const want = new URLSearchParams(location.search).get('scent');
   if (want && find(want)) addEventListener('load', () => setTimeout(() => {
-    renderStage(want); document.querySelectorAll('.sc-card').forEach((c) => c.classList.toggle('active', c.dataset.id === want));
+    selectShowcase(want);                                  // the same as tapping its card, so the sizes, price and cart follow
     document.querySelector('.shop-info').parentElement.scrollIntoView({ block: 'start' });
   }, 60));
 })();
-/* Web checkout: email code, delivery, Stripe's payment form, rewards. Prices are checked again by the server (server/shop.ts). */
+/* Web checkout: delivery (signing in is optional), Stripe's payment form, rewards. Prices are checked again by the server (server/shop.ts). */
 (() => {
   const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8791' : 'https://scentral-pay.korvanlabs.workers.dev';
   const KEY = 'pk_live_51UqSPEGswAxYfwO40XpU9Txvsm6mYpMi4sSh7EVg2ZnD96g1HILMdcv6Z1UBTBmCsfSq7yH9xq94ERDND8opjDOs00fUIooM6F';                          // publishable, safe to show
   const PERK = { 'Reserve': 'A 2ml scent of your choice, on us', 'Prestige': 'First look at new scents', 'Noir': 'A 5ml scent of your choice, on us' };
   const box = (s, k) => ({ get: () => { try { return s.getItem(k); } catch { return null; } }, set: (v) => { try { v ? s.setItem(k, v) : s.removeItem(k); } catch {} } });
-  const token = box(localStorage, 'scentral_token'), pending = box(localStorage, 'scentral_pending'), saved = box(localStorage, 'scentral_delivery');
+  const token = box(localStorage, 'scentral_token'), pending = box(localStorage, 'scentral_pending'), saved = box(localStorage, 'scentral_delivery'), guest = box(localStorage, 'scentral_guest');   // guest: the last order started without signing in, and its key
   const S = { step: '', email: '', name: '', phone: '', addr: '', notes: '', use: true, err: '', me: null, paid: null, then: 'delivery', ...JSON.parse(saved.get() || '{}') };
   const $ = (q) => document.querySelector(q), esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const cash = (c) => fmt(c / 100);
+  const guestLast = () => { try { return JSON.parse(guest.get()) || null; } catch { return null; } };
+  const keep = () => saved.set(JSON.stringify({ name: S.name, phone: S.phone, addr: S.addr, ...(S.me ? {} : { email: S.email }) }));
   const ck = document.createElement('div'); ck.className = 'ck'; ck.id = 'ck'; document.body.append(ck);
   const logo = $('[data-logo]').src, BUY = ['email', 'code', 'delivery', 'payment'];
 
@@ -3941,8 +3943,8 @@ const Vial = (() => {
   function totals() {
     const before = Math.round(cart.reduce((s, l) => s + l.unit * l.qty, 0) * 100), del = Math.round(deliveryFee(cart, before / 100).amt * 100), me = S.me;
     const canUse = !!me && me.points >= me.reward.points && before >= me.reward.cents, off = S.use && canUse ? me.reward.cents : 0;
-    const L = me && me.levels.find((l) => l.name === me.level);
-    return { lines: cart.map((l) => ({ name: l.name, size: l.size, qty: l.qty, cents: Math.round(l.unit * l.qty * 100) })).concat(waiting().map((g) => ({ name: g.scent, size: g.ml, qty: 1, cents: 0 }))), off, canUse, delivery: del, total: before - off + del, earn: L ? Math.floor((before - off) * Math.round(L.rate * 100) / 10000) : 0 };
+    const L = me ? me.levels.find((l) => l.name === me.level) : { rate: 1 };
+    return { lines: cart.map((l) => ({ name: l.name, size: l.size, qty: l.qty, cents: Math.round(l.unit * l.qty * 100) })).concat(waiting().map((g) => ({ name: g.scent, size: g.ml, qty: 1, cents: 0 }))), off, canUse, delivery: del, total: before - off + del, earn: Math.floor((before - off) * Math.round(L.rate * 100) / 10000) };
   }
   /** Did this order lift them to the level they're at now? */
   const reached = () => { const l = S.me.levels.find((x) => x.name === S.me.level); return l.from > 0 && S.me.spentCents - (S.paid.total - S.paid.delivery) < l.from; };
@@ -3951,8 +3953,8 @@ const Vial = (() => {
     + `<div class="row"><span>Delivery</span><span>${t.delivery ? cash(t.delivery) : 'Free'}</span></div><div class="row sum"><span>Total</span><span>${cash(t.total)}</span></div>`;
   /** The points bar, filling with what this order earned. */
   const poured = (now, earn, R) => { const was = Math.max(0, now - earn), laps = Math.floor(now / R.points) - Math.floor(was / R.points); return Vial.bar((now % R.points) / R.points, (was % R.points) / R.points, Math.min(2, laps)); };
-  const steps = () => { if (S.then === 'rewards') return ''; const i = { email: 0, code: 0, delivery: 1, payment: 2 }[S.step];
-    return `<ol class="ck-steps">${['Email', 'Delivery', 'Payment'].map((n, k) => `<li class="${k === i ? 'on' : k < i ? 'done' : ''}"${k === i ? ' aria-current="step"' : ''}>${n}</li>`).join('')}</ol>`; };
+  const steps = () => { if (S.then === 'rewards' || S.step === 'email' || S.step === 'code') return ''; const i = { delivery: 0, payment: 1 }[S.step];
+    return `<ol class="ck-steps">${['Delivery', 'Payment'].map((n, k) => `<li class="${k === i ? 'on' : k < i ? 'done' : ''}"${k === i ? ' aria-current="step"' : ''}>${n}</li>`).join('')}</ol>`; };
   const bag = () => { const t = totals(); return `<details class="ck-bag"${innerWidth > 880 ? ' open' : ''}><summary><span>Your order</span><span>${cash(t.total)}</span></summary><div class="in">${rows(t)}</div></details>`; };
   const field = (id, label, extra, area) => `<label class="f">${label}${area ? `<textarea class="t" id="${id}" rows="3" ${extra}>${esc(S[id])}</textarea>` : `<input class="t" id="${id}" value="${esc(S[id])}" ${extra}>`}</label>`;
   const err = () => `<div class="err" role="alert">${esc(S.err)}</div>`;
@@ -3963,27 +3965,29 @@ const Vial = (() => {
   const toFields = () => `<fieldset${how === 'now' ? '' : ' disabled'}><div class="two">${nameField()}${phoneField()}</div>${addrField()}</fieldset>`;
 
   const VIEW = {
-    email: () => `${steps()}<h2>Your <em>email</em></h2><p>We’ll send you a 6-digit code. No password needed. It also saves your ${S.then === 'rewards' ? 'rewards' : 'rewards and your order'}.</p>
-      <form>${field('email', 'Email', 'type="email" autocomplete="email" maxlength="254" required placeholder="name@example.com"')}${err()}<button class="go">Email me a code</button></form>`,
+    email: () => `${steps()}<h2>${S.then === 'rewards' ? 'Your <em>email</em>' : 'Sign in to <em>earn points</em>'}</h2><p>We’ll send you a 6-digit code. No password needed.${S.then === 'rewards' ? ' It also saves your rewards.' : ' This order will then count towards your points and membership.'}</p>
+      <form>${field('email', 'Email', 'type="email" autocomplete="email" maxlength="254" required placeholder="name@example.com"')}${err()}<button class="go">Email me a code</button></form>${S.then === 'rewards' ? '' : '<button class="link" data-go="delivery">Continue without signing in</button>'}`,
     code: () => `${steps()}<h2>Check your <em>email</em></h2><p>We sent a code to <b>${esc(S.email)}</b>. Can’t find it? Check your Spam folder.</p>
       <form><label class="f">6-digit code<input class="t code" id="code" inputmode="numeric" autocomplete="one-time-code" pattern="\\d{6}" title="6 numbers" maxlength="6" required></label>${err()}<button class="go">Continue</button></form>
       <button class="link" data-do="resend">Send a new code</button> &nbsp; <button class="link" data-go="email">Change email</button>`,
-    delivery: () => `${steps()}<h2>Where should we <em>deliver?</em></h2><p>Anywhere in Singapore. Signed in as <b>${esc(S.me.email)}</b>. <button class="link" data-do="signout">Not you?</button></p>
-      <form><div class="two">${nameField()}${phoneField()}</div>
+    delivery: () => `${steps()}<h2>Where should we <em>deliver?</em></h2><p>Anywhere in Singapore. ${S.me ? `Signed in as <b>${esc(S.me.email)}</b>. <button class="link" data-do="signout">Not you?</button>` : '<button class="link" data-go="email">Sign in to earn points</button>'}</p>
+      <form>${S.me ? '' : field('email', 'Email <small>(for your order confirmation)</small>', 'type="email" autocomplete="email" maxlength="254" required pattern="[^\\s@]+@[^\\s@]+\\.[^\\s@]+" title="An email address, like name@example.com" placeholder="name@example.com"')}<div class="two">${nameField()}${phoneField()}</div>
       ${addrField()}${field('notes', 'Notes <small>(optional)</small>', 'maxlength="480" placeholder="Best time to deliver, gate code"', 1)}<button class="go">Continue to payment</button></form>`,
-    payment: () => { const t = totals(), R = S.me.reward, p = S.me.points;
-      return `${steps()}<h2>Pay <em>${cash(t.total)}</em></h2><p>You’ll earn <b>${t.earn} points</b> with this order.</p>
-      <div class="use">${Vial.html()}<p><b>You have ${p} points.</b><br>${t.canUse ? S.use ? `We’ve taken ${cash(R.cents)} off for you.` : `Use ${R.points} for ${cash(R.cents)} off.` : `Every ${R.points} points is ${cash(R.cents)} off.`}${Vial.bar(p / R.points)}</p>${t.canUse ? `<button data-do="use" >${S.use ? 'Save them for later' : `Use ${cash(R.cents)} off`}</button>` : ''}</div>
+    payment: () => { const t = totals(), R = S.me && S.me.reward, p = S.me && S.me.points;
+      return `${steps()}<h2>Pay <em>${cash(t.total)}</em></h2>${S.me ? `<p>You’ll earn <b>${t.earn} points</b> with this order.</p>
+      <div class="use">${Vial.html()}<p><b>You have ${p} points.</b><br>${t.canUse ? S.use ? `We’ve taken ${cash(R.cents)} off for you.` : `Use ${R.points} for ${cash(R.cents)} off.` : `Every ${R.points} points is ${cash(R.cents)} off.`}${Vial.bar(p / R.points)}</p>${t.canUse ? `<button data-do="use" >${S.use ? 'Save them for later' : `Use ${cash(R.cents)} off`}</button>` : ''}</div>` : `<p>We’ll send your confirmation to <b>${esc(S.email)}</b>. This order won’t earn points or count towards membership. <button class="link" data-go="email">Sign in to earn ${t.earn} points</button></p>`}
       <div class="pay-box" id="payBox"><p>Loading secure payment…</p></div>${err()}<button class="go" data-do="pay" disabled>Pay ${cash(t.total)}</button>
       <p class="tip">On your phone with PayNow? Screenshot the QR code, open it in your bank app, then come back here. Your bank app will show the name Stripe Payments Singapore, which handles our payments. Card details go straight to Stripe, never to us.</p>`; },
     checking: () => `<h2>Checking your <em>payment</em></h2><p>${esc(S.err) || 'This takes a few seconds. Please keep this page open.'}</p>${S.err ? '<button class="go" data-do="check">Check again</button><p></p><button class="link" data-do="again">I didn’t pay. Take me back to payment</button>' : ''}`,
-    done: () => { const t = S.paid, R = S.me.reward, left = S.me.points; return `<h2>Paid. <em>Thank you.</em></h2><p>Order <b>${esc(t.no)}</b>. Your confirmation is on its way to <b>${esc(S.me.email)}</b>, and we’ll message you when your order is on the way.</p>
+    done: () => { const t = S.paid, tail = `<p style="margin:26px 0 0">Follow us for new scents and videos</p>${document.querySelector('#follow .follow-row')?.outerHTML || ''}`;
+      if (t.guest) return `<h2>Paid. <em>Thank you.</em></h2><p>Order <b>${esc(t.no)}</b>. Your confirmation is on its way${S.email ? ` to <b>${esc(S.email)}</b>` : ''}, and we’ll message you when your order is on the way.</p><div class="ck-bag">${rows(t)}</div><p></p><button class="go" data-do="close">Back to the shop</button>${tail}`;
+      const R = S.me.reward, left = S.me.points; return `<h2>Paid. <em>Thank you.</em></h2><p>Order <b>${esc(t.no)}</b>. Your confirmation is on its way to <b>${esc(S.me.email)}</b>, and we’ll message you when your order is on the way.</p>
       <div class="rw">${Vial.html()}<div><div class="big"><span data-count="${t.earn}">+${t.earn}</span><small>points</small></div>${poured(left, t.earn, R)}<p style="margin:14px 0 0">You now have <b>${left} points</b>. ${left >= R.points ? `You can use ${R.points} for ${cash(R.cents)} off your next order.` : `${R.points - left} more gets you ${cash(R.cents)} off.`}</p></div></div>
       <h3>Your membership</h3><div class="held">${face(S.me.level)}<div>${reached() ? `<p class="new">You’ve reached <b>${S.me.level}</b>.</p>` : ''}${climb(S.me)}</div></div>${gift()}
-      <div class="ck-bag">${rows(t)}</div><p></p><button class="go" data-go="rewards">See my rewards</button><p style="margin:26px 0 0">Follow us for new scents and videos</p>${document.querySelector('#follow .follow-row')?.outerHTML || ''}`; },
+      <div class="ck-bag">${rows(t)}</div><p></p><button class="go" data-go="rewards">See my rewards</button>${tail}`; },
     rewards: () => { const { points: p, levels, reward: R } = S.me, L = levels.findIndex((l) => l.name === S.me.level);
       return `<h2>Your <em>membership</em></h2><div class="held">${face(S.me.level)}<div>${climb(S.me)}</div></div>${gift()}
-      <h3>Your points</h3><p>Every order earns points. Every ${R.points} points is ${cash(R.cents)} off.</p>
+      <h3>Your points</h3><p>Order while you’re signed in and you earn points. Every ${R.points} points is ${cash(R.cents)} off.</p>
       <div class="rw">${Vial.html()}<div><div class="big"><span data-count="${p}">${p}</span><small>points</small></div>${Vial.bar((p % R.points) / R.points, 0)}<p style="margin:14px 0 0">${p >= R.points ? `<b>${cash(R.cents)} off is ready. We’ll take it off your next order for you.</b> ` : ''}${R.points - (p % R.points)} more points gets you ${p >= R.points ? 'another ' : ''}${cash(R.cents)} off.</p></div></div>
       <h3>All levels</h3>${levelCards(levels, L)}
       <h3>How it works</h3><p>You earn points on scents, not on delivery. When you have enough, we take ${cash(R.cents)} off at checkout for you, once per order. You can save them for later if you like. Using points never costs you free delivery. Points last 12 months after your latest order. Free decants never cost you delivery.</p><button class="link" data-do="signout">Sign out</button>`; },
@@ -3991,14 +3995,14 @@ const Vial = (() => {
 
   function show(step) {
     if (BUY.includes(step) && S.then !== 'rewards' && !cart.length) { hide(); openCart(); return; }
-    const order2 = ['email', 'code', 'delivery', 'payment', 'checking', 'done', 'rewards'], fresh = step !== S.step, dir = order2.indexOf(step) >= order2.indexOf(S.step) ? 1 : -1;
+    const order2 = ['delivery', 'email', 'code', 'payment', 'checking', 'done', 'rewards'], fresh = step !== S.step, dir = order2.indexOf(step) >= order2.indexOf(S.step) ? 1 : -1;
     if (fresh) S.err = '';
-    S.step = step; const buy = BUY.includes(step) && S.then !== 'rewards', back = { code: 'email', payment: 'delivery' }[step];
+    S.step = step; const buy = BUY.includes(step) && S.then !== 'rewards', back = { code: 'email', payment: 'delivery', email: S.then === 'rewards' ? '' : 'delivery' }[step];
     ck.innerHTML = `<div class="ck-top"><button class="ck-back" ${back ? `data-go="${back}"` : 'data-do="close"'}>${back ? '← Back' : '← Back to shop'}</button><img src="${logo}" alt="Scentral SG"></div>`
       + (buy ? `<div class="ck-grid"><main>${VIEW[step]()}</main>${bag()}</div>` : `<main class="ck-one">${VIEW[step]()}</main>`);
     ck.classList.toggle('enter', fresh); ck.style.setProperty('--dir', dir); Vial.mount(ck); if (fresh) count();
     ck.classList.add('show'); document.body.classList.add('lock'); closeCart(); ck.scrollTop = 0;
-    if (step === 'payment') prepare(); if (step === 'done' || step === 'rewards') reveal();
+    if (step === 'payment') prepare(); if ((step === 'done' && !S.paid.guest) || step === 'rewards') reveal();
   }
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   function count() { if (calm.matches) return; for (const el of ck.querySelectorAll('[data-count]')) { const n = +el.dataset.count, end = el.textContent, plus = end.startsWith('+') ? '+' : '', t0 = performance.now() + 700; el.setAttribute('aria-label', end);
@@ -4017,13 +4021,14 @@ const Vial = (() => {
       if (me !== turn) return;
       try {
         const t = totals();
-        const [s, d] = await Promise.all([loadStripe(), call('/shop/pay', { cart: cart.map((l) => ({ id: l.id, size: l.size, qty: l.qty })), details: { name: S.name, phone: S.phone, address: S.addr }, notes: S.notes, gifts: true, usePoints: !!t.off, expectedCents: t.total, requestId: `web-${crypto.randomUUID()}` })]);
+        const [s, d] = await Promise.all([loadStripe(), call('/shop/pay', { cart: cart.map((l) => ({ id: l.id, size: l.size, qty: l.qty })), details: { name: S.name, phone: S.phone, address: S.addr }, notes: S.notes, gifts: true, usePoints: !!t.off, expectedCents: t.total, ...(token.get() ? {} : { guest: true, email: S.email }), last: guestLast() || undefined, requestId: `web-${crypto.randomUUID()}` })]);
+        if (d.key) guest.set(JSON.stringify({ id: d.id, key: d.key }));   // kept even if they've moved on, so this try can be closed
         if (me !== turn) return;
         stripe = s;
         if (d.paid) { pending.set(d.id); return check(); }    // their last try had already gone through
         order = d.id; const el = $('#payBox'); el.innerHTML = '';
         elements = stripe.elements({ clientSecret: d.clientSecret, appearance: { theme: 'night', variables: { colorPrimary: '#dcc59c', colorBackground: '#10162a', colorText: '#f4eee4', colorTextSecondary: '#a7acbc', colorDanger: '#ffb4a2', borderRadius: '0px', fontSizeBase: '16px' } } });
-        const form = elements.create('payment', { layout: 'tabs', paymentMethodOrder: ['paynow', 'apple_pay', 'card'], defaultValues: { billingDetails: { name: S.name, email: S.me.email, phone: S.phone } } });
+        const form = elements.create('payment', { layout: 'tabs', paymentMethodOrder: ['paynow', 'apple_pay', 'card'], defaultValues: { billingDetails: { name: S.name, email: S.me ? S.me.email : S.email, phone: S.phone } } });
         form.on('ready', () => { if (me === turn) busy(false); });
         form.on('loaderror', () => { if (me === turn) fail(new Error('The payment form didn’t load. Please go back and try again.')); });
         form.mount(el);
@@ -4048,14 +4053,14 @@ const Vial = (() => {
   /** Only the server can say an order is paid. */
   let checking = false;
   async function check(quiet) {
-    const id = pending.get(); if (!id || !token.get() || checking) return; checking = true;
+    const id = pending.get(), g = guestLast(), mine = g && g.id === id ? g : null; if (!id || !(mine || token.get()) || checking) return; checking = true;
     try {
       if (!quiet) { S.err = ''; show('checking'); }
       for (let i = 0; i < (quiet ? 1 : 8); i++) {
         if (i) await new Promise((r) => setTimeout(r, 1500));
-        const d = await call(`/shop/order?id=${encodeURIComponent(id)}`);
-        if (d.status === 'paid') { pending.set(null); turn++; order = null; window.scLast?.(cart); cart = []; saveCart(); renderCart(); S.use = true; S.paid = d; S.then = 'delivery'; return show('done'); }
-        if (d.status !== 'pending') { pending.set(null); if (!quiet) show(cart.length ? 'payment' : 'rewards'); return; }
+        const d = await call(`/shop/order?id=${encodeURIComponent(id)}${mine ? `&key=${mine.key}` : ''}`);
+        if (d.status === 'paid') { pending.set(null); if (mine) { guest.set(null); d.guest = true; } turn++; order = null; window.scLast?.(cart); cart = []; saveCart(); renderCart(); S.use = true; S.paid = d; S.then = 'delivery'; return show('done'); }
+        if (d.status !== 'pending') { pending.set(null); if (!quiet) { if (cart.length) show(S.name && (S.me || S.email) ? 'payment' : 'delivery'); else if (S.me) show('rewards'); else hide(); } return; }
       }
       if (!quiet) { S.err = 'We haven’t seen your payment yet. If you paid, wait a moment and check again. Please don’t pay twice.'; show('checking'); }
     } catch (e) { if (e.status === 404 || e.status === 401) pending.set(null); if (!quiet) { S.err = e.message; show('checking'); } } finally { checking = false; }
@@ -4063,17 +4068,17 @@ const Vial = (() => {
   async function enter(then) {
     S.then = then; tidy(); if (then === 'delivery' && !cart.length) return openCart();
     if (token.get()) { try { await call('/shop/me'); } catch (e) { if (e.status !== 401) { show('email'); return fail(e); } } }
-    show(S.me ? then : 'email');
+    show(S.me || then === 'delivery' ? then : 'email');
   }
 
   ck.addEventListener('submit', async (e) => { e.preventDefault();
     for (const i of ck.querySelectorAll('.t')) if (i.id in S) S[i.id] = i.value.trim();
     if (e.target.matches('.gift')) { const f = e.target, go = f.querySelector('.go'); if (!pick) return; go.disabled = true; f.querySelector('.gift-err').textContent = '';
-      try { if (how === 'now') saved.set(JSON.stringify({ name: S.name, phone: S.phone, addr: S.addr }));
+      try { if (how === 'now') keep();
         await call('/shop/gift', { level: f.dataset.level, scent: pick, how, details: how === 'now' ? { name: S.name, phone: S.phone, address: S.addr } : undefined }); pick = '';
         const box = ck.querySelector('#gift'); box.outerHTML = gift(); const n = ck.querySelector('#gift'); n.scrollIntoView({ block: 'start' }); n.querySelector('h3')?.focus({ preventScroll: true });
       } catch (x) { if (x.status === 401) { S.then = 'rewards'; show('email'); return fail(x); } f.querySelector('.gift-err').textContent = x.message; go.disabled = false; } return; }
-    if (S.step === 'delivery') { saved.set(JSON.stringify({ name: S.name, phone: S.phone, addr: S.addr })); return show('payment'); }
+    if (S.step === 'delivery') { keep(); return show('payment'); }
     busy(true);
     try {
       if (S.step === 'email') { await call('/shop/start', { email: S.email }); show('code'); $('#code').focus(); }
@@ -4086,10 +4091,10 @@ const Vial = (() => {
     if (act === 'close') { turn++; return hide(); }
     if (act === 'pay') return pay();
     if (act === 'check') return check();
-    if (act === 'again') return show(S.me && S.name ? 'payment' : 'delivery');
+    if (act === 'again') return show(S.name && (S.me || S.email) ? 'payment' : 'delivery');
     if (act === 'retry') { S.err = ''; return show('payment'); }
     if (act === 'use') { S.use = !S.use; const y = ck.scrollTop; S.err = ''; show('payment'); ck.scrollTop = y; return; }
-    if (act === 'signout') { window.scLast?.([]); try { await call('/shop/signout', {}); } catch {} token.set(null); saved.set(null); Object.assign(S, { me: null, email: '', name: '', phone: '', addr: '', notes: '', use: true }); paint(); renderCart(); return show('email'); }
+    if (act === 'signout') { window.scLast?.([]); try { await call('/shop/signout', {}); } catch {} token.set(null); saved.set(null); Object.assign(S, { me: null, email: '', name: '', phone: '', addr: '', notes: '', use: true }); paint(); renderCart(); return show(S.then === 'rewards' ? 'email' : 'delivery'); }
     if (act === 'resend') { try { await call('/shop/start', { email: S.email }); fail(new Error('New code sent.')); } catch (x) { fail(x); } } });
   $('#checkoutBtn').addEventListener('click', () => enter('delivery'));
   document.addEventListener('click', (e) => { const a = e.target.closest('[data-rewards]'); if (a) { e.preventDefault(); enter('rewards'); } });
